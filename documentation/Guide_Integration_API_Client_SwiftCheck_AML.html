@@ -1,0 +1,549 @@
+<title>Guide API Client SwiftCheck</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : colonne de lecture + sommaire collant à gauche (bureau), une colonne sur téléphone. */
+:root {
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --fg: #16201c;
+  --muted: #5b6b64;
+  --line: #dde5e1;
+  --accent: #0f7a55;
+  --accent-soft: #e3f3ec;
+  --code-bg: #0f1a16;
+  --code-fg: #dfeee7;
+  --warn-bg: #fff6e0;
+  --warn-fg: #7a5200;
+  --danger-bg: #fdecec;
+  --danger-fg: #9b1c1c;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1412; --surface: #131d1a; --fg: #e3ece8; --muted: #95a8a0; --line: #24332e;
+    --accent: #3fc896; --accent-soft: #143328; --code-bg: #070c0a; --code-fg: #d3e6dd;
+    --warn-bg: #2e2510; --warn-fg: #f1cf7a; --danger-bg: #331616; --danger-fg: #f3a5a5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1412; --surface: #131d1a; --fg: #e3ece8; --muted: #95a8a0; --line: #24332e;
+  --accent: #3fc896; --accent-soft: #143328; --code-bg: #070c0a; --code-fg: #d3e6dd;
+  --warn-bg: #2e2510; --warn-fg: #f1cf7a; --danger-bg: #331616; --danger-fg: #f3a5a5;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.layout { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; padding-block: 40px 80px; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 60px; } }
+
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 14px; }
+@media (max-width: 900px) { nav.toc { position: static; } }
+nav.toc p { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.toc ol { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 2px; }
+nav.toc a { display: block; padding: 4px 10px; border-radius: 6px; color: var(--fg); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+
+main { min-width: 0; max-width: 780px; }
+header.doc { margin-bottom: 40px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; margin: 0 0 12px; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-size: 24px; line-height: 1.25; margin: 56px 0 12px; text-wrap: balance; scroll-margin-top: 24px; }
+h3 { font-size: 18px; margin: 32px 0 8px; scroll-margin-top: 24px; }
+p, li { max-width: 68ch; }
+.lead { font-size: 18px; color: var(--muted); margin: 0; }
+.part { margin-top: 64px; padding: 6px 14px; display: inline-block; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; }
+a { color: var(--accent); }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--accent-soft); color: var(--fg); padding: 1px 5px; border-radius: 4px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; font-size: 14px; color: var(--muted); }
+
+.code { position: relative; margin: 14px 0 20px; }
+.code .label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; display: block; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); padding: 16px 18px; border-radius: 10px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; tab-size: 2; }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+.copy { position: absolute; top: 26px; right: 8px; font: 500 12px var(--font-body); padding: 4px 10px; border-radius: 6px; border: 1px solid #ffffff2e; background: #ffffff14; color: var(--code-fg); cursor: pointer; }
+.copy:hover, .copy:focus-visible { background: #ffffff2a; outline: none; }
+
+.table-wrap { overflow-x: auto; margin: 14px 0 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-weight: 500; }
+
+.note, .warn, .danger { padding: 12px 16px; border-radius: 10px; margin: 16px 0; font-size: 15px; }
+.note { background: var(--accent-soft); }
+.warn { background: var(--warn-bg); color: var(--warn-fg); }
+.danger { background: var(--danger-bg); color: var(--danger-fg); }
+.note p, .warn p, .danger p { margin: 0; }
+
+ol.steps { padding-left: 0; list-style: none; counter-reset: step; display: grid; gap: 14px; }
+ol.steps > li { counter-increment: step; position: relative; padding-left: 40px; }
+ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--surface); font-size: 13px; font-weight: 600; display: grid; place-items: center; }
+ol.steps strong { display: block; }
+
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+@media (max-width: 640px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+.flow div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.flow b { display: block; font-size: 13px; color: var(--accent); margin-bottom: 2px; }
+.checklist { list-style: none; padding: 0; display: grid; gap: 6px; }
+.checklist li { padding-left: 26px; position: relative; }
+.checklist li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 13px; height: 13px; border: 2px solid var(--accent); border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="layout">
+  <nav class="toc" aria-label="Sommaire">
+    <p>Partie A · Intégrer l'API</p>
+    <ol>
+      <li><a href="#principe">Principe</a></li>
+      <li><a href="#acces">Ce qu'on vous remet</a></li>
+      <li><a href="#jeton">1. Obtenir un jeton</a></li>
+      <li><a href="#verifier">2. Vérifier un sujet</a></li>
+      <li><a href="#reponse">3. Lire la réponse</a></li>
+      <li><a href="#erreurs">Erreurs et reprises</a></li>
+      <li><a href="#exemples">Exemples de code</a></li>
+      <li><a href="#pratiques">Bonnes pratiques</a></li>
+    </ol>
+    <p>Partie B · Administrer</p>
+    <ol>
+      <li><a href="#kc-socle">Keycloak : une seule fois</a></li>
+      <li><a href="#kc-client">Keycloak : nouveau client</a></li>
+      <li><a href="#kc-test">Tester le jeton</a></li>
+      <li><a href="#sc-enregistrer">Enregistrer dans SwiftCheck</a></li>
+      <li><a href="#transmettre">Transmettre au client</a></li>
+      <li><a href="#revoquer">Suspendre ou révoquer</a></li>
+      <li><a href="#depannage">Dépannage</a></li>
+      <li><a href="#serveur">Paramètres serveur</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="doc">
+      <p class="eyebrow">SwiftCheck AML · API des applications clientes · v1</p>
+      <h1>Vérifier des personnes et des sociétés depuis votre application</h1>
+      <p class="lead">Ce guide explique comment une application (avo-maitrise ou autre) obtient un jeton Keycloak, appelle
+        l'API de vérification sanctions et PEP de SwiftCheck, et interprète la réponse. La partie B décrit comment
+        l'administrateur crée l'accès d'une nouvelle application.</p>
+      <div class="meta">
+        <span>Point d'entrée : <code>POST /api/client/v1/verification</code></span>
+        <span>Authentification : OAuth 2.0 <code>client_credentials</code></span>
+      </div>
+    </header>
+
+    <span class="part">Partie A — Pour les développeurs de l'application cliente</span>
+
+    <h2 id="principe">Principe</h2>
+    <p>Votre application ne parle qu'à SwiftCheck, jamais directement au moteur de recherche (Yente). Chaque appel porte un
+      jeton émis par Keycloak au nom de votre application. SwiftCheck vérifie le jeton, contrôle que votre application est
+      active et qu'elle a le droit d'interroger le dataset demandé, transmet la recherche, conserve la trace de l'appel, puis
+      vous renvoie le résultat.</p>
+    <div class="flow">
+      <div><b>Votre serveur</b>Demande un jeton à Keycloak avec son identifiant et son secret.</div>
+      <div><b>Keycloak</b>Renvoie un jeton valable quelques minutes, à réutiliser jusqu'à son expiration.</div>
+      <div><b>SwiftCheck</b>Reçoit le sujet à vérifier avec le jeton et renvoie les correspondances trouvées.</div>
+    </div>
+    <div class="warn"><p>Les appels se font <strong>de serveur à serveur</strong>. Le secret ne doit jamais se trouver dans un
+      navigateur, une application mobile ou un dépôt de code.</p></div>
+
+    <h2 id="acces">Ce qu'on vous remet</h2>
+    <p>L'administrateur SwiftCheck vous transmet, par un canal sûr :</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Élément</th><th>Exemple</th><th>Usage</th></tr></thead>
+      <tbody>
+        <tr><td>Identifiant client</td><td><code>avo-maitrise-cabinet-x</code></td><td>Paramètre <code>client_id</code> de la demande de jeton</td></tr>
+        <tr><td>Secret client</td><td><em>chaîne aléatoire</em></td><td>Paramètre <code>client_secret</code> ; à stocker dans un coffre ou une variable d'environnement</td></tr>
+        <tr><td>Adresse des jetons</td><td><code>https://&lt;keycloak&gt;/realms/&lt;realm&gt;/protocol/openid-connect/token</code></td><td>Demande de jeton</td></tr>
+        <tr><td>Adresse de l'API</td><td><code>https://&lt;swiftcheck&gt;</code></td><td>Base des appels de vérification</td></tr>
+        <tr><td>Datasets accordés</td><td><code>default</code></td><td>Valeurs possibles du champ <code>dataset</code> ; <code>default</code> regroupe tous les datasets indexés</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="jeton">1. Obtenir un jeton</h2>
+    <p>Envoyez une requête <code>POST</code> au format formulaire à l'adresse des jetons :</p>
+    <div class="code"><span class="label">Requête</span><button class="copy" type="button">Copier</button><pre><code>curl -s -X POST "https://&lt;keycloak&gt;/realms/&lt;realm&gt;/protocol/openid-connect/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "grant_type=client_credentials" \
+  -d "client_id=$CLIENT_ID" \
+  -d "client_secret=$CLIENT_SECRET"</code></pre></div>
+    <div class="code"><span class="label">Réponse</span><button class="copy" type="button">Copier</button><pre><code>{
+  "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIi...",
+  "expires_in": 300,
+  "token_type": "Bearer",
+  "scope": "profile email"
+}</code></pre></div>
+    <ul>
+      <li><strong>Réutilisez le jeton</strong> pour tous vos appels jusqu'à son expiration (<code>expires_in</code>, en secondes). Ne demandez pas un jeton par vérification.</li>
+      <li>Renouvelez-le un peu avant l'échéance, par exemple 30 secondes avant, ou dès qu'un appel répond <span class="num">401</span>.</li>
+      <li>Il n'y a pas de jeton de rafraîchissement dans ce flux : on redemande simplement un jeton avec le secret.</li>
+    </ul>
+
+    <h2 id="verifier">2. Vérifier un sujet</h2>
+    <p>Le <strong>sujet</strong> est la personne ou la société à vérifier. Il se décrit avec un schéma et des propriétés
+      <a href="https://followthemoney.tech/explorer/" target="_blank" rel="noopener">FollowTheMoney</a>, le format standard
+      des données de sanctions.</p>
+    <div class="code"><span class="label">Requête — personne</span><button class="copy" type="button">Copier</button><pre><code>curl -s -X POST "https://&lt;swiftcheck&gt;/api/client/v1/verification" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "dataset": "default",
+    "schema": "Person",
+    "properties": {
+      "name": ["Jean Dupont"],
+      "birthDate": ["1970-04-12"],
+      "nationality": ["fr"]
+    },
+    "externalReference": "DOSSIER-2026-0042",
+    "limit": 10
+  }'</code></pre></div>
+    <div class="code"><span class="label">Corps — société</span><button class="copy" type="button">Copier</button><pre><code>{
+  "dataset": "default",
+  "schema": "Company",
+  "properties": {
+    "name": ["Exemple Holding SARL"],
+    "jurisdiction": ["lu"],
+    "registrationNumber": ["B123456"]
+  },
+  "externalReference": "DOSSIER-2026-0043"
+}</code></pre></div>
+
+    <h3>Champs du corps</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Champ</th><th>Obligatoire</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>dataset</code></td><td>oui</td><td>Dataset à interroger, parmi ceux accordés à votre application. Lettres, chiffres, <code>_</code> et <code>-</code>.</td></tr>
+        <tr><td><code>schema</code></td><td>oui</td><td><code>Person</code>, <code>Company</code>, <code>Organization</code> ou <code>LegalEntity</code> (si vous ne savez pas s'il s'agit d'une personne ou d'une société).</td></tr>
+        <tr><td><code>properties</code></td><td>oui</td><td>Propriétés du sujet ; chaque valeur est une <strong>liste</strong> de chaînes. Au moins une valeur non vide, en pratique <code>name</code>.</td></tr>
+        <tr><td><code>externalReference</code></td><td>non</td><td>Votre référence de dossier (255 caractères au plus). Elle est conservée avec l'appel et facilite les contrôles.</td></tr>
+        <tr><td><code>limit</code></td><td>non</td><td>Nombre maximal de résultats, de <span class="num">1</span> à <span class="num">50</span>. <span class="num">10</span> par défaut.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Propriétés les plus utiles</h3>
+    <p>Plus vous donnez d'éléments, plus le score est fiable : une date de naissance ou un numéro d'immatriculation
+      départage deux homonymes.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Schéma</th><th>Propriété</th><th>Format</th></tr></thead>
+      <tbody>
+        <tr><td>Person</td><td><code>name</code></td><td>Nom complet, ou plusieurs variantes dans la liste</td></tr>
+        <tr><td>Person</td><td><code>firstName</code>, <code>lastName</code></td><td>Si vous les avez séparément</td></tr>
+        <tr><td>Person</td><td><code>birthDate</code></td><td><code>AAAA-MM-JJ</code>, ou <code>AAAA</code> si seule l'année est connue</td></tr>
+        <tr><td>Person</td><td><code>nationality</code>, <code>country</code></td><td>Code pays ISO à deux lettres, en minuscules : <code>fr</code>, <code>lu</code></td></tr>
+        <tr><td>Person</td><td><code>idNumber</code>, <code>passportNumber</code></td><td>Numéro de pièce d'identité</td></tr>
+        <tr><td>Company</td><td><code>name</code></td><td>Raison sociale</td></tr>
+        <tr><td>Company</td><td><code>jurisdiction</code>, <code>country</code></td><td>Code pays ISO à deux lettres</td></tr>
+        <tr><td>Company</td><td><code>registrationNumber</code></td><td>Numéro d'immatriculation (RCS, SIREN…)</td></tr>
+        <tr><td>Company</td><td><code>leiCode</code>, <code>vatCode</code></td><td>Identifiant LEI, numéro de TVA</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="reponse">3. Lire la réponse</h2>
+    <p>Une réponse <span class="num">200</span> contient l'identifiant de l'appel et la réponse du moteur de recherche,
+      sans transformation. L'identifiant est aussi renvoyé dans l'en-tête <code>X-Request-Id</code>.</p>
+    <div class="code"><span class="label">Réponse 200</span><button class="copy" type="button">Copier</button><pre><code>{
+  "requestId": "3f2c8a10-6d1e-4b8e-9a51-2f0c7d9e4b21",
+  "calledAt": "2026-11-28T10:15:02.418",
+  "dataset": "default",
+  "yente": {
+    "status": 200,
+    "results": [
+      {
+        "id": "Q12345",
+        "caption": "Jean Dupont",
+        "schema": "Person",
+        "score": 0.93,
+        "match": true,
+        "datasets": ["fr_pep_hatvp"],
+        "properties": {
+          "name": ["Jean Dupont"],
+          "birthDate": ["1970-04-12"],
+          "topics": ["role.pep"],
+          "position": ["Député"]
+        }
+      }
+    ],
+    "total": { "value": 1, "relation": "eq" },
+    "query": { "schema": "Person", "properties": { "name": ["Jean Dupont"] } }
+  }
+}</code></pre></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Champ</th><th>Sens</th></tr></thead>
+      <tbody>
+        <tr><td><code>requestId</code></td><td>Identifiant unique de l'appel. <strong>Conservez-le dans votre dossier</strong> : il permet de retrouver l'appel exact dans SwiftCheck en cas de contrôle ou de contestation.</td></tr>
+        <tr><td><code>yente.results</code></td><td>Correspondances trouvées, de la plus probable à la moins probable. Liste vide : aucune correspondance au-dessus du seuil dans les datasets interrogés.</td></tr>
+        <tr><td><code>score</code></td><td>Ressemblance entre votre sujet et la fiche, de <span class="num">0</span> à <span class="num">1</span>. Seuls les résultats à partir de <span class="num">0,7</span> sont renvoyés.</td></tr>
+        <tr><td><code>match</code></td><td><code>true</code> : correspondance probable, à examiner par un analyste avant toute décision.</td></tr>
+        <tr><td><code>datasets</code></td><td>Listes d'où vient la fiche (sanctions, PEP…).</td></tr>
+        <tr><td><code>properties.topics</code></td><td>Nature du risque : <code>sanction</code>, <code>role.pep</code>, <code>role.rca</code> (proche d'une PEP), <code>crime</code>…</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><p>Un résultat est une <strong>alerte à examiner</strong>, pas une décision automatique. L'homonymie
+      est fréquente : comparez la date de naissance, la nationalité et la fonction avant de conclure.</p></div>
+
+    <h2 id="erreurs">Erreurs et reprises</h2>
+    <p>Les erreurs de SwiftCheck ont toutes la même forme :</p>
+    <div class="code"><span class="label">Erreur</span><button class="copy" type="button">Copier</button><pre><code>{
+  "requestId": "9b0e7c55-1a2f-4c3d-8e6f-0a1b2c3d4e5f",
+  "error": "DATASET_FORBIDDEN",
+  "message": "Dataset non accordé à cette application : eu_fsf"
+}</code></pre></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Statut</th><th>Code</th><th>Cause</th><th>Que faire</th></tr></thead>
+      <tbody>
+        <tr><td class="num">400</td><td><code>INVALID_REQUEST</code></td><td>Champ manquant ou invalide</td><td>Corriger la requête ; ne pas réessayer telle quelle</td></tr>
+        <tr><td class="num">401</td><td><em>(corps vide)</em></td><td>Jeton absent, expiré ou non destiné à l'API</td><td>Redemander un jeton, puis réessayer une fois</td></tr>
+        <tr><td class="num">403</td><td><em>(corps vide)</em></td><td>Le jeton n'a pas le rôle d'accès à l'API</td><td>Contacter l'administrateur SwiftCheck</td></tr>
+        <tr><td class="num">403</td><td><code>APPLICATION_UNKNOWN</code></td><td>Application non enregistrée dans SwiftCheck</td><td>Contacter l'administrateur</td></tr>
+        <tr><td class="num">403</td><td><code>APPLICATION_INACTIVE</code></td><td>Application désactivée</td><td>Contacter l'administrateur</td></tr>
+        <tr><td class="num">403</td><td><code>DATASET_FORBIDDEN</code></td><td>Dataset non accordé</td><td>Utiliser un dataset accordé, ou en demander l'accès</td></tr>
+        <tr><td class="num">4xx</td><td><code>SCREENING_REJECTED</code></td><td>Le moteur refuse la requête (schéma inconnu…)</td><td>Corriger la requête</td></tr>
+        <tr><td class="num">502</td><td><code>SCREENING_ERROR</code></td><td>Le moteur a répondu en erreur</td><td>Réessayer plus tard</td></tr>
+        <tr><td class="num">503</td><td><code>SCREENING_UNAVAILABLE</code></td><td>Moteur indisponible</td><td>Réessayer plus tard</td></tr>
+        <tr><td class="num">504</td><td><code>SCREENING_TIMEOUT</code></td><td>Moteur trop lent</td><td>Réessayer plus tard</td></tr>
+      </tbody>
+    </table></div>
+    <div class="danger"><p>Une réponse <span class="num">502</span>, <span class="num">503</span> ou <span class="num">504</span>
+      signifie que <strong>la vérification n'a pas été faite</strong>. Ne l'enregistrez jamais comme « aucune
+      correspondance ». Réessayez jusqu'à trois fois en espaçant les tentatives (1, 2 puis 4 secondes), puis marquez
+      le dossier « vérification à refaire ».</p></div>
+
+    <h2 id="exemples">Exemples de code</h2>
+    <h3>Java 17+ (java.net.http, sans dépendance)</h3>
+    <div class="code"><span class="label">SwiftCheckClient.java</span><button class="copy" type="button">Copier</button><pre><code>import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.*;
+import java.nio.charset.StandardCharsets;
+import java.time.*;
+import com.fasterxml.jackson.databind.*;
+
+public class SwiftCheckClient {
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    private final ObjectMapper json = new ObjectMapper();
+    private final String tokenUrl, apiUrl, clientId, clientSecret;
+    private String token;
+    private Instant tokenExpiresAt = Instant.EPOCH;
+
+    public SwiftCheckClient(String tokenUrl, String apiUrl, String clientId, String clientSecret) {
+        this.tokenUrl = tokenUrl; this.apiUrl = apiUrl; this.clientId = clientId; this.clientSecret = clientSecret;
+    }
+
+    /** Jeton en cache, renouvelé 30 s avant son expiration. */
+    private synchronized String token(boolean force) throws Exception {
+        if (!force &amp;&amp; token != null &amp;&amp; Instant.now().isBefore(tokenExpiresAt.minusSeconds(30))) return token;
+        String form = "grant_type=client_credentials"
+                + "&amp;client_id=" + URLEncoder.encode(clientId, StandardCharsets.UTF_8)
+                + "&amp;client_secret=" + URLEncoder.encode(clientSecret, StandardCharsets.UTF_8);
+        HttpResponse&lt;String&gt; r = http.send(HttpRequest.newBuilder(URI.create(tokenUrl))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(form)).build(), HttpResponse.BodyHandlers.ofString());
+        if (r.statusCode() != 200) throw new IllegalStateException("Jeton refusé : HTTP " + r.statusCode());
+        JsonNode body = json.readTree(r.body());
+        token = body.get("access_token").asText();
+        tokenExpiresAt = Instant.now().plusSeconds(body.get("expires_in").asLong());
+        return token;
+    }
+
+    /** Vérifie un sujet ; lève une exception si la vérification n'a pas pu être faite. */
+    public JsonNode verify(String payloadJson) throws Exception {
+        long[] waits = {0, 1000, 2000, 4000};
+        boolean retriedAuth = false;
+        for (int attempt = 0; attempt &lt; waits.length; attempt++) {
+            Thread.sleep(waits[attempt]);
+            HttpResponse&lt;String&gt; r = http.send(HttpRequest.newBuilder(URI.create(apiUrl + "/api/client/v1/verification"))
+                    .timeout(Duration.ofSeconds(30))
+                    .header("Authorization", "Bearer " + token(false))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(payloadJson)).build(), HttpResponse.BodyHandlers.ofString());
+            int s = r.statusCode();
+            if (s == 200) return json.readTree(r.body());
+            if (s == 401 &amp;&amp; !retriedAuth) { token(true); retriedAuth = true; attempt--; continue; }
+            if (s == 502 || s == 503 || s == 504) continue;          // moteur indisponible : nouvelle tentative
+            throw new IllegalStateException("Vérification refusée : HTTP " + s + " " + r.body());
+        }
+        throw new IllegalStateException("Vérification non faite : moteur indisponible, à refaire plus tard");
+    }
+}</code></pre></div>
+
+    <h3>Node.js 18+ (fetch natif)</h3>
+    <div class="code"><span class="label">swiftcheck.mjs</span><button class="copy" type="button">Copier</button><pre><code>const { TOKEN_URL, API_URL, CLIENT_ID, CLIENT_SECRET } = process.env;
+let cached = { token: null, expiresAt: 0 };
+
+async function getToken(force = false) {
+  if (!force &amp;&amp; cached.token &amp;&amp; Date.now() &lt; cached.expiresAt - 30_000) return cached.token;
+  const res = await fetch(TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: CLIENT_ID, client_secret: CLIENT_SECRET }),
+  });
+  if (!res.ok) throw new Error(`Jeton refusé : HTTP ${res.status}`);
+  const body = await res.json();
+  cached = { token: body.access_token, expiresAt: Date.now() + body.expires_in * 1000 };
+  return cached.token;
+}
+
+export async function verify(subject) {
+  const waits = [0, 1000, 2000, 4000];
+  let retriedAuth = false;
+  for (let i = 0; i &lt; waits.length; i++) {
+    await new Promise(r =&gt; setTimeout(r, waits[i]));
+    const res = await fetch(`${API_URL}/api/client/v1/verification`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${await getToken()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(subject),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (res.ok) return res.json();
+    if (res.status === 401 &amp;&amp; !retriedAuth) { await getToken(true); retriedAuth = true; i--; continue; }
+    if ([502, 503, 504].includes(res.status)) continue;
+    throw new Error(`Vérification refusée : HTTP ${res.status} ${await res.text()}`);
+  }
+  throw new Error('Vérification non faite : moteur indisponible, à refaire plus tard');
+}
+
+// Exemple
+const result = await verify({
+  dataset: 'default', schema: 'Person',
+  properties: { name: ['Jean Dupont'], birthDate: ['1970-04-12'] },
+  externalReference: 'DOSSIER-2026-0042',
+});
+console.log(result.requestId, result.yente.results.length, 'correspondance(s)');</code></pre></div>
+
+    <h2 id="pratiques">Bonnes pratiques</h2>
+    <ul class="checklist">
+      <li>Le secret est lu depuis un coffre ou une variable d'environnement, jamais écrit dans le code ni dans les journaux.</li>
+      <li>Le jeton est mis en cache et réutilisé jusqu'à son expiration.</li>
+      <li>Le <code>requestId</code> et la date de l'appel sont enregistrés dans le dossier client.</li>
+      <li><code>externalReference</code> contient la référence du dossier.</li>
+      <li>Les réponses 502, 503 et 504 laissent le dossier « à vérifier », jamais « sans correspondance ».</li>
+      <li>Chaque appel a un délai maximal (30 secondes conseillées).</li>
+      <li>Les journaux de votre application ne contiennent pas les données personnelles du sujet en clair.</li>
+      <li>Toutes les URL utilisent HTTPS.</li>
+    </ul>
+
+    <span class="part">Partie B — Pour l'administrateur SwiftCheck</span>
+
+    <h2 id="kc-socle">Keycloak : à faire une seule fois</h2>
+    <p>Dans le realm utilisé par SwiftCheck, créez le client qui <strong>représente l'API</strong>. Les applications
+      clientes recevront un rôle sur ce client, et leurs jetons le nommeront comme destinataire.</p>
+    <ol class="steps">
+      <li><strong>Clients → Create client</strong>Client type <code>OpenID Connect</code>, Client ID <code>swiftcheck-client-api</code>, puis <em>Next</em>.</li>
+      <li><strong>Capability config</strong>Client authentication <em>On</em>. Décochez <em>Standard flow</em>, <em>Direct access grants</em> et <em>Service accounts roles</em> : ce client ne se connecte jamais lui-même. <em>Next</em>, puis <em>Save</em>.</li>
+      <li><strong>Onglet Roles → Create role</strong>Role name <code>aml-client</code>, description « Accès à l'API de vérification SwiftCheck », <em>Save</em>.</li>
+    </ol>
+    <div class="note"><p>Ces deux noms correspondent aux paramètres <code>CLIENT_API_AUDIENCE</code> et
+      <code>CLIENT_API_ROLE</code> du serveur. Si vous en choisissez d'autres, modifiez ces paramètres.</p></div>
+
+    <h2 id="kc-client">Keycloak : ajouter une nouvelle application</h2>
+    <ol class="steps">
+      <li><strong>Clients → Create client</strong>Client type <code>OpenID Connect</code>. Client ID explicite et stable, par exemple <code>avo-maitrise-cabinet-x</code> : c'est la clé qui relie Keycloak à SwiftCheck. <em>Next</em>.</li>
+      <li><strong>Capability config</strong>Client authentication <em>On</em>, Authorization <em>Off</em>. Cochez seulement <em>Service accounts roles</em> ; décochez <em>Standard flow</em> et <em>Direct access grants</em>. <em>Next</em>, laissez les URL vides, <em>Save</em>.</li>
+      <li><strong>Onglet Service accounts roles → Assign role</strong>Choisissez le filtre <em>Filter by clients</em>, cherchez <code>swiftcheck-client-api</code>, cochez <code>aml-client</code>, puis <em>Assign</em>.</li>
+      <li><strong>Onglet Client scopes → <code>&lt;client-id&gt;-dedicated</code> → Configure a new mapper → Audience</strong>Name <code>audience-swiftcheck-client-api</code>, Included Client Audience <code>swiftcheck-client-api</code>, <em>Add to access token</em> <em>On</em>, puis <em>Save</em>. Sans ce mapper, SwiftCheck refuse le jeton (401).</li>
+      <li><strong>Onglet Credentials</strong>Copiez le <em>Client secret</em>. Vous le transmettrez au client par un canal sûr.</li>
+      <li><strong>Facultatif : onglet Advanced → Access Token Lifespan</strong>Laissez la valeur du realm (5 minutes par défaut) ; ne dépassez pas 15 minutes.</li>
+    </ol>
+
+    <h2 id="kc-test">Tester le jeton</h2>
+    <p>Demandez un jeton avec l'identifiant et le secret, puis lisez son contenu <strong>sur votre poste</strong>, sans le
+      coller dans un site web :</p>
+    <div class="code"><span class="label">PowerShell</span><button class="copy" type="button">Copier</button><pre><code>$r = Invoke-RestMethod -Method Post "https://&lt;keycloak&gt;/realms/&lt;realm&gt;/protocol/openid-connect/token" `
+  -Body @{ grant_type = "client_credentials"; client_id = "avo-maitrise-cabinet-x"; client_secret = $env:CLIENT_SECRET }
+$p = $r.access_token.Split('.')[1].Replace('-', '+').Replace('_', '/')
+$p = $p.PadRight($p.Length + (4 - $p.Length % 4) % 4, '=')
+[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($p)) | ConvertFrom-Json |
+  Select-Object azp, aud, resource_access | ConvertTo-Json -Depth 5</code></pre></div>
+    <p>Le jeton est correct si l'on trouve :</p>
+    <ul>
+      <li><code>azp</code> : l'identifiant du client, par exemple <code>avo-maitrise-cabinet-x</code> ;</li>
+      <li><code>aud</code> : contient <code>swiftcheck-client-api</code> ;</li>
+      <li><code>resource_access.swiftcheck-client-api.roles</code> : contient <code>aml-client</code>.</li>
+    </ul>
+
+    <h2 id="sc-enregistrer">Enregistrer l'application dans SwiftCheck</h2>
+    <ol class="steps">
+      <li><strong>Menu « Applications clientes »</strong>Visible par les administrateurs. Cliquez sur <em>+ Nouvelle application</em>.</li>
+      <li><strong>Client Keycloak</strong>Saisissez exactement le Client ID créé dans Keycloak. Il ne peut plus être modifié ensuite.</li>
+      <li><strong>Nom</strong>Un nom lisible, par exemple « avo-maitrise — Cabinet X ».</li>
+      <li><strong>Datasets accordés</strong>Ajoutez au moins un dataset : <code>default</code> pour tout le périmètre, ou des datasets précis. Sans dataset, tous les appels sont refusés.</li>
+      <li><strong>Active, puis Enregistrer</strong>L'application peut appeler l'API immédiatement.</li>
+    </ol>
+    <p>Depuis la même page, vous pouvez ensuite accorder ou retirer un dataset, désactiver l'application et consulter
+      l'historique de ses appels avec la requête et la réponse de chacun.</p>
+
+    <h2 id="transmettre">Transmettre l'accès au client</h2>
+    <ul class="checklist">
+      <li>L'identifiant client et l'adresse des jetons.</li>
+      <li>Le secret, par un canal séparé et sûr (coffre partagé, message chiffré), jamais dans le même courriel que l'identifiant.</li>
+      <li>L'adresse de l'API et la liste des datasets accordés.</li>
+      <li>La partie A de ce guide.</li>
+    </ul>
+
+    <h2 id="revoquer">Suspendre ou révoquer un accès</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Action</th><th>Où</th><th>Effet</th></tr></thead>
+      <tbody>
+        <tr><td>Suspendre</td><td>SwiftCheck, bouton d'état « Active »</td><td><strong>Immédiat</strong> : les appels suivants reçoivent 403 <code>APPLICATION_INACTIVE</code>. Réactivable à tout moment ; l'historique est conservé.</td></tr>
+        <tr><td>Retirer un dataset</td><td>SwiftCheck, ✕ sur le dataset</td><td>Immédiat : 403 <code>DATASET_FORBIDDEN</code> sur ce dataset.</td></tr>
+        <tr><td>Changer le secret</td><td>Keycloak, onglet Credentials → <em>Regenerate</em></td><td>L'ancien secret ne permet plus d'obtenir de jeton. Les jetons déjà émis restent valables jusqu'à leur expiration (quelques minutes).</td></tr>
+        <tr><td>Supprimer l'accès</td><td>Keycloak (désactiver ou supprimer le client) <em>et</em> SwiftCheck (désactiver)</td><td>Désactivez d'abord dans SwiftCheck pour un arrêt immédiat, puis dans Keycloak.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="depannage">Dépannage</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Correction</th></tr></thead>
+      <tbody>
+        <tr><td>401 alors que le jeton est récent</td><td><code>aud</code> ne contient pas <code>swiftcheck-client-api</code></td><td>Ajouter le mapper Audience (étape 4 de la création du client)</td></tr>
+        <tr><td>401 avec un autre realm</td><td>Le jeton vient d'un autre realm que celui du serveur</td><td>Créer le client dans le realm de SwiftCheck</td></tr>
+        <tr><td>403 sans corps</td><td>Rôle <code>aml-client</code> absent ou attribué sur un autre client</td><td>Onglet Service accounts roles, rôle du client <code>swiftcheck-client-api</code></td></tr>
+        <tr><td>403 <code>APPLICATION_UNKNOWN</code></td><td>Client ID absent de SwiftCheck ou mal orthographié</td><td>Comparer <code>azp</code> du jeton avec le Client ID enregistré</td></tr>
+        <tr><td>403 <code>DATASET_FORBIDDEN</code></td><td>Dataset non accordé</td><td>L'accorder dans la page « Applications clientes »</td></tr>
+        <tr><td>503 <code>SCREENING_UNAVAILABLE</code></td><td>Yente arrêté ou injoignable</td><td>Vérifier l'écran Yente de SwiftCheck</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="serveur">Paramètres serveur</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Variable</th><th>Défaut</th><th>Rôle</th></tr></thead>
+      <tbody>
+        <tr><td><code>KEYCLOAK_ISSUER_URI</code></td><td>—</td><td>Realm Keycloak dont les jetons sont acceptés (commun avec les utilisateurs)</td></tr>
+        <tr><td><code>CLIENT_API_AUDIENCE</code></td><td><code>swiftcheck-client-api</code></td><td>Destinataire attendu dans <code>aud</code></td></tr>
+        <tr><td><code>CLIENT_API_ROLE</code></td><td><code>aml-client</code></td><td>Rôle exigé sur ce client</td></tr>
+        <tr><td><code>CLIENT_API_MATCH_THRESHOLD</code></td><td class="num">0.7</td><td>Score minimal des résultats renvoyés</td></tr>
+        <tr><td><code>CLIENT_API_YENTE_TIMEOUT_MS</code></td><td class="num">15000</td><td>Délai maximal d'une réponse de Yente</td></tr>
+        <tr><td><code>CLIENT_HISTORY_RETENTION_DAYS</code></td><td class="num">1825</td><td>Après ce délai (5 ans), la requête et la réponse de chaque appel sont effacées ; <span class="num">0</span> désactive l'effacement</td></tr>
+        <tr><td><code>CLIENT_HISTORY_PURGE_CRON</code></td><td><code>0 30 3 * * *</code></td><td>Heure de l'effacement quotidien</td></tr>
+      </tbody>
+    </table></div>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.copy').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var code = button.parentElement.querySelector('code');
+    var text = code.innerText;
+    var done = function () { button.textContent = 'Copié'; setTimeout(function () { button.textContent = 'Copier'; }, 1500); };
+    var fallback = function () {
+      var range = document.createRange(); range.selectNodeContents(code);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      button.textContent = 'Sélectionné';
+      setTimeout(function () { button.textContent = 'Copier'; }, 1500);
+    };
+    try {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } catch (e) { fallback(); }
+  });
+});
+</script>

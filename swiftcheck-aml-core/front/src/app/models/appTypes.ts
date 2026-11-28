@@ -397,3 +397,55 @@ export interface TechnicalDescriptionDTO {
     markdown: string;
     updatedAt?: string;                 // dernière modification du parser (lecture seule)
 }
+
+/* ---- Applications clientes (avo-maitrise…) : /api/config/client-applications, administrateurs ---- */
+
+export type ClientApplicationStatus = 'ACTIVE' | 'INACTIVE';
+
+export type ClientCallOutcome =
+    | 'SUCCESS' | 'INVALID_REQUEST' | 'APPLICATION_INACTIVE' | 'DATASET_FORBIDDEN'
+    | 'YENTE_REJECTED' | 'YENTE_ERROR' | 'YENTE_UNAVAILABLE' | 'YENTE_TIMEOUT';
+
+export interface ClientApplicationDTO {
+    id: number;
+    keycloakClientId: string;           // claim azp du jeton client_credentials
+    name: string;
+    status: ClientApplicationStatus;
+    datasets: string[];                 // datasets Yente accordés
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface CreateClientApplicationDTO {
+    keycloakClientId: string;
+    name: string;
+    status?: ClientApplicationStatus;
+    datasets?: string[];
+}
+
+export interface ClientHistoryDTO {
+    id: number;
+    requestId: string;
+    calledAt: string;
+    dataset: string | null;
+    schemaName: string | null;
+    externalReference: string | null;
+    httpStatus: number;
+    outcome: ClientCallOutcome;
+    resultCount: number | null;
+    topScore: number | null;
+    durationMs: number | null;
+    errorMessage: string | null;
+    requestJson: string | null;         // vidé après la durée de conservation (anonymizedAt)
+    responseJson: string | null;
+    anonymizedAt: string | null;
+}
+
+/** Page Spring Data (champs utilisés). */
+export interface PageDTO<T> {
+    content: T[];
+    totalElements: number;
+    totalPages: number;
+    number: number;
+    size: number;
+}

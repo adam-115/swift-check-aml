@@ -27,6 +27,7 @@ public class SpaForwardController {
         "/pep-categories", "/pep-categories/**",
         "/alerts", "/alerts/**",
         "/yente", "/yente/**",
+        "/client-applications", "/client-applications/**",
         "/config", "/config/**",
     };
 
@@ -40,6 +41,7 @@ public class SpaForwardController {
         "/pep-categories", "/pep-categories/**",
         "/alerts", "/alerts/**",
         "/yente", "/yente/**",
+        "/client-applications", "/client-applications/**",
         "/config", "/config/**",
     })
     public String forwardSpaRoutes() {

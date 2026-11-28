@@ -32,6 +32,8 @@ export const routes: Routes = [
   { path: 'pep-categories', component: PepCategoriesComponent, canActivate: [authGuard], data: { roles: ['admin'] } },
   { path: 'alerts', component: ParserAlertsComponent, canActivate: [authGuard], data: { roles: ['admin', 'tester'] } },
   { path: 'yente', component: YenteMonitorComponent, canActivate: [authGuard], data: { roles: ['admin', 'tester'] } },
+  // Applications clientes (avo-maitrise…) de l'API /api/client/v1 : administrateurs ; chargée à la demande
+  { path: 'client-applications', loadComponent: () => import('./components/client-applications/client-applications.component').then(m => m.ClientApplicationsComponent), canActivate: [authGuard], data: { roles: ['admin'] } },
   // Configuration système réservée exclusivement au rôle ADMIN
   { path: 'config', component: AppConfigComponent, canActivate: [authGuard], data: { roles: ['admin'] } },
   { path: '', redirectTo: 'wiki', pathMatch: 'full' }

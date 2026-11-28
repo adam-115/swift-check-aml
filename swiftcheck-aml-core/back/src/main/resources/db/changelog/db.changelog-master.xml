@@ -29,5 +29,6 @@
     <include file="db/changelog/changes/160-de-pep-bundesbank-hubs.xml"/>
     <include file="db/changelog/changes/161-de-pep-defence-vita-urls.xml"/>
     <include file="db/changelog/changes/162-de-pep-lobbyregister-pep-correlation.xml"/>
+    <include file="db/changelog/changes/163-client-applications.xml"/>
 
 </databaseChangeLog>
