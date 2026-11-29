@@ -66,6 +66,26 @@ public class DePepBundestagParser implements Iparser {
             String deathDate) {
     }
 
+    /** Story 1 : classe PEP et niveau des députés du Bundestag (tableau des sources, ligne 3). */
+    static final String PEP_CLASS = "B1 (Mitglied des Deutschen Bundestages)";
+    static final String LEVEL = "FEDERAL";
+
+    private static final Pattern TITLES = Pattern.compile(
+            "(?i)(?<![\\p{L}])(?:prof\\.?|dr\\.?-ing\\.?|dr\\.?|h\\.\\s?c\\.?|dipl\\.?-[\\p{L}]+\\.?)(?![\\p{L}])");
+
+    /** Story 1 : nom normalisé (ä→ae, ö→oe, ü→ue, ß→ss, autres accents retirés, sans Dr./Prof.), casse gardée. */
+    static String normalizedName(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        String s = TITLES.matcher(name).replaceAll(" ")
+                .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
+                .replace("Ä", "Ae").replace("Ö", "Oe").replace("Ü", "Ue").replace("ß", "ss");
+        s = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .replaceAll("\\s+", " ").trim();
+        return s.isEmpty() ? null : s;
+    }
+
     record Report(int totalMdb, int current, int formerKept, int formerSkipped) {
         String message() {
             return String.format("%d fiches MdB analysées : %d députés en fonction, %d anciens députés dans la durée retenue (%d écartés : sortis avant ou décédés).",
@@ -308,6 +328,9 @@ public class DePepBundestagParser implements Iparser {
         person.addValue("nationality", "de");
         person.addValue("position", POSITION);
         person.addValue("sourceUrl", pageUrl);
+        person.addValue("notes", "pep_class: " + PEP_CLASS);
+        person.addValue("notes", "level: " + LEVEL);
+        person.addValue("notes", "normalized_name: " + normalizedName(mdb.name()));
         dataset.addEntity(person);
 
         FtmEntity position = dataset.newEntity("Position", "member");

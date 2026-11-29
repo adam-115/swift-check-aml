@@ -56,6 +56,26 @@ public class DePepEuroparlParser implements Iparser {
     public static final String POSITION = "Mitglied des Europäischen Parlaments (MdEP)";
     public static final String ORGANIZATION = "Europäisches Parlament";
 
+    static final String PEP_CLASS_CURRENT = "B1 (Mitglied des Europäischen Parlaments)";
+    static final String PEP_CLASS_FORMER = "B2 (ehemaliges Mitglied des Europäischen Parlaments)";
+    static final String LEVEL = "EU";
+
+    private static final java.util.regex.Pattern TITLES = java.util.regex.Pattern.compile(
+            "(?i)(?<![\\p{L}])(?:prof\\.?|dr\\.?-ing\\.?|dr\\.?|h\\.\\s?c\\.?|dipl\\.?-[\\p{L}]+\\.?)(?![\\p{L}])");
+
+    /** Story 1 : nom normalisé (ä→ae, ö→oe, ü→ue, ß→ss, autres accents retirés, sans Dr./Prof.), casse gardée. */
+    static String normalizedName(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        String s = TITLES.matcher(name).replaceAll(" ")
+                .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
+                .replace("Ä", "Ae").replace("Ö", "Oe").replace("Ü", "Ue").replace("ß", "ss");
+        s = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .replaceAll("\\s+", " ").trim();
+        return s.isEmpty() ? null : s;
+    }
+
     record Report(int current, int former, int tooOld, int monthsAfterEnd, List<String> withoutDetail,
             List<String> failedDownloads) {
 
@@ -116,8 +136,7 @@ public class DePepEuroparlParser implements Iparser {
             throw new IllegalStateException("Aucun député européen en fonction dans " + EuroparlApi.CURRENT_FILE
                     + " : réponse vide ou format changé (AC2.4).");
         }
-        String oldestEnd = today.minusMonths(monthsAfterEnd).toString();
-        int former = 0;
+        String oldestEnd = today.minusMonths(monthsAfterEnd).toString();        int former = 0;
         int tooOld = 0;
         List<String> withoutDetail = new ArrayList<>();
         for (Mep mep : meps.values()) {
@@ -159,6 +178,13 @@ public class DePepEuroparlParser implements Iparser {
         person.addValue("position", POSITION);
         person.addValue("sourceUrl", pageUrl);
         person.addValue("description", "external_id: EU_MEP_" + mep.id());
+        // Story 1 : B.1 en fonction, B.2 sorti (période de refroidissement) ; H.1 en plus pour le Bureau du PE.
+        person.addValue("notes", "pep_class: " + (current ? PEP_CLASS_CURRENT : PEP_CLASS_FORMER));
+        person.addValue("notes", "level: " + LEVEL);
+        person.addValue("notes", "normalized_name: " + normalizedName(mep.name()));
+        if (detail != null && detail.bureauRole() != null) {
+            person.addValue("notes", "pep_class: H1 (" + detail.bureauRole() + ")");
+        }
         dataset.addEntity(person);
 
         // Enregistrement de la photo officielle du Parlement européen (Story 17)

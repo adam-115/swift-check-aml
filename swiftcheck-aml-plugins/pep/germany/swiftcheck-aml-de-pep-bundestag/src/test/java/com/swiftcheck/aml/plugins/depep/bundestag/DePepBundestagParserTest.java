@@ -48,6 +48,9 @@ class DePepBundestagParserTest {
         assertEquals(Set.of("male"), merz.getValues("gender"));
         assertEquals(Set.of("CDU"), merz.getValues("political"));
         assertEquals(Set.of("de"), merz.getValues("country"));
+        // Story 1 : classe PEP, niveau et nom normalisé.
+        assertEquals(Set.of("pep_class: " + DePepBundestagParser.PEP_CLASS, "level: FEDERAL",
+                "normalized_name: Friedrich Merz"), merz.getValues("notes"));
 
         List<FtmEntity> occupancies = dataset.entities().stream().filter(e -> "Occupancy".equals(e.getSchema())).toList();
         assertEquals(2, occupancies.size());

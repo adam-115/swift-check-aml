@@ -79,6 +79,11 @@ class DePepDipParserTest {
         assertThat(dobrindt.getValues("position")).containsExactly("Bundesminister, Bundesministerium des Innern");
         assertThat(dobrindt.getValues("topics")).contains("role.pep");
         assertThat(dobrindt.getValues("notes").iterator().next()).contains("source_type: official_api").contains("SHA-256");
+        // Story 1 : classe PEP de la fonction, niveau, nom normalisé.
+        assertThat(dobrindt.getValues("notes")).contains(
+                "pep_class: A2 (Bundesminister, Bundesministerium des Innern)", "level: FEDERAL",
+                "normalized_name: Alexander Dobrindt");
+        assertThat(DePepDipParser.normalizedName("Prof. Dr. Dr. h. c. Jürgen Höß")).isEqualTo("Juergen Hoess");
         assertThat(occupancy(dataset, "8121").getValues("status")).containsExactly("current");
 
         FtmEntity steffen = person(dataset, "8188");

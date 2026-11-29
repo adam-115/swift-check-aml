@@ -48,6 +48,24 @@ public class DePepLandtageParser implements Iparser {
     /** Gouvernance des sources (Story 1) : abgeordnetenwatch.de est un agrégateur non officiel. */
     static final String SOURCE_TYPE_NOTE = "source_type: unofficial_aggregator (abgeordnetenwatch.de, CC0) ; "
             + "aucune liste officielle consolidée des 16 parlements des Länder n'est publiée en open data";
+    /** Story 1 : classe PEP des députés des Landtage (tableau des sources, abgeordnetenwatch.de). */
+    static final String PEP_CLASS = "B3 (Mitglied eines Landesparlaments)";
+    static final String LEVEL = "LAENDER";
+
+    private static final Pattern TITLES = Pattern.compile(
+            "(?i)(?<![\\p{L}])(?:prof\\.?|dr\\.?-ing\\.?|dr\\.?|h\\.\\s?c\\.?|dipl\\.?-[\\p{L}]+\\.?)(?![\\p{L}])");
+
+    /** Story 1 : nom normalisé (ä→ae, ö→oe, ü→ue, ß→ss, autres accents retirés, sans Dr./Prof.), casse gardée. */
+    static String normalizedName(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        String s = TITLES.matcher(name).replaceAll(" ")
+                .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
+                .replace("Ä", "Ae").replace("Ö", "Oe").replace("Ü", "Ue").replace("ß", "ss");
+        s = Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").replaceAll("\\s+", " ").trim();
+        return s.isEmpty() ? null : s;
+    }
 
     private static final Pattern ACADEMIC_TITLE = Pattern.compile(
             "^(?:(?:Prof\\.?\\s+Dr\\.?|Prof\\.?|Dr\\.?|h\\.c\\.)\\s+)+");
@@ -279,6 +297,10 @@ public class DePepLandtageParser implements Iparser {
                 // Story 1 (AC3) : toute fiche issue d'abgeordnetenwatch.de porte ce marqueur, visible sur le profil.
                 person.addValue("publisher", "abgeordnetenwatch.de");
                 person.addValue("notes", SOURCE_TYPE_NOTE);
+                // Story 1 : classe PEP, niveau des Länder et nom normalisé.
+                person.addValue("notes", "pep_class: " + PEP_CLASS);
+                person.addValue("notes", "level: " + LEVEL);
+                person.addValue("notes", "normalized_name: " + normalizedName(cleanName));
                 if (m.party() != null && !m.party().isBlank()) {
                     person.addValue("political", m.party());
                 }

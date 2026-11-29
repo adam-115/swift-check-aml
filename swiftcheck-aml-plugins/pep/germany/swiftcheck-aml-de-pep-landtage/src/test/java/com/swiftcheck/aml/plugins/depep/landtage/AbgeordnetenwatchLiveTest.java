@@ -241,6 +241,9 @@ class AbgeordnetenwatchLiveTest {
                 && e.getValues("name").contains("Anna Beispiel")).findFirst().orElseThrow();
         assertThat(anna.getValues("birthDate")).containsExactly("1980");
         assertThat(anna.getValues("title")).containsExactly("Dr.");
+        assertThat(anna.getValues("notes")).contains("pep_class: " + DePepLandtageParser.PEP_CLASS, "level: LAENDER",
+                "normalized_name: Anna Beispiel");
+        assertThat(DePepLandtageParser.normalizedName("Prof. Dr. Jürgen Größe-Öhler")).isEqualTo("Juergen Groesse-Oehler");
         FtmEntity ended = dataset.entities().stream().filter(e -> "Occupancy".equals(e.getSchema())
                 && e.getValues("endDate").contains("2026-05-18")).findFirst().orElseThrow();
         assertThat(ended.getValues("status")).containsExactly("ended");

@@ -157,8 +157,7 @@ public class DePepDipParser implements Iparser {
             int activeMonths, int monthsAfterEnd, String endpoint, FtmDatasetBuilder dataset) {
         String activeSince = today.minusMonths(activeMonths).toString();
         String oldest = today.minusMonths(monthsAfterEnd).toString();
-        String retrieved = download.retrievedAt().atZone(ZoneOffset.UTC).toLocalDate().toString();
-        Map<String, DipPerson> persons = new LinkedHashMap<>();
+        String retrieved = download.retrievedAt().atZone(ZoneOffset.UTC).toLocalDate().toString();        Map<String, DipPerson> persons = new LinkedHashMap<>();
         for (DipApi.Page page : download.pages()) {
             for (JsonNode doc : page.documents()) {
                 DipPerson person = person(doc, page.sha256());
@@ -343,6 +342,38 @@ public class DePepDipParser implements Iparser {
         return positionName(a).equals(positionName(b));
     }
 
+    /**
+     * Story 1 : classe PEP d'une fonction du DIP. Le tableau des sources classe le DIP en A.2 (fonctions
+     * gouvernementales) ; chefs de l'État et du gouvernement en A.1, Bundestag en B.1, Bundesrat en B.2 (comme le
+     * plugin de-pep-bundesrat, qui met aussi son président en A.1).
+     */
+    static String pepClass(DipPerson p) {
+        String function = p.function();
+        String code = Set.of("Bundespräs.", "Bundeskanzl.", "Bundesratspräs.").contains(function) ? "A1"
+                : BUNDESTAG.contains(function) ? "B1"
+                : BUNDESRAT.contains(function) ? "B2"
+                : "A2";
+        return code + " (" + positionName(p) + ")";
+    }
+
+    static final String LEVEL = "FEDERAL";
+
+    private static final Pattern TITLES = Pattern.compile(
+            "(?i)(?<![\\p{L}])(?:prof\\.?|dr\\.?-ing\\.?|dr\\.?|h\\.\\s?c\\.?|dipl\\.?-[\\p{L}]+\\.?)(?![\\p{L}])");
+
+    /** Story 1 : nom normalisé (ä→ae, ö→oe, ü→ue, ß→ss, autres accents retirés, sans Dr./Prof.), casse gardée. */
+    static String normalizedName(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        String s = TITLES.matcher(name).replaceAll(" ")
+                .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
+                .replace("Ä", "Ae").replace("Ö", "Oe").replace("Ü", "Ue").replace("ß", "ss");
+        s = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .replaceAll("\\s+", " ").trim();
+        return s.isEmpty() ? null : s;
+    }
+
     private static void write(DipPerson p, String personKey, int wp, String status, String note, String retrieved,
             String endpoint, FtmDatasetBuilder dataset) {
         String apiUrl = (endpoint.endsWith("/") ? endpoint : endpoint + "/") + "person/" + p.id();
@@ -363,6 +394,10 @@ public class DePepDipParser implements Iparser {
         person.addValue("publisher", "Deutscher Bundestag – DIP");
         person.addValue("notes", "source_type: official_api ; DIP-Person " + p.id() + " ; evidence: " + apiUrl
                 + " lu le " + retrieved + " (UTC), SHA-256 de la page " + p.pageSha());
+        // Story 1 : classe PEP de la fonction, niveau fédéral et nom normalisé.
+        person.addValue("notes", "pep_class: " + pepClass(p));
+        person.addValue("notes", "level: " + LEVEL);
+        person.addValue("notes", "normalized_name: " + normalizedName(name));
         dataset.addEntity(person);
 
         FtmEntity position = dataset.newEntity("Position", positionName);

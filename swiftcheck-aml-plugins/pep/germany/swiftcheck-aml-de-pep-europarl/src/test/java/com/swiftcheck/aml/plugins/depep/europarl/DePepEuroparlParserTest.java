@@ -47,6 +47,16 @@ class DePepEuroparlParserTest {
         assertEquals(Set.of("female"), barley.getValues("gender"));
         assertEquals(Set.of("role.pep"), barley.getValues("topics"));
 
+        // Story 1 : B.1 en fonction / B.2 sorti, niveau EU, nom normalisé.
+        Set<String> notes = barley.getValues("notes");
+        assertTrue(notes.contains("pep_class: " + DePepEuroparlParser.PEP_CLASS_CURRENT), notes.toString());
+        assertTrue(notes.contains("level: EU"));
+        assertTrue(notes.contains("normalized_name: Katarina BARLEY"));
+        assertEquals("Juergen Grosse", DePepEuroparlParser.normalizedName("Dr. Jürgen Große"));
+        FtmEntity former = dataset.entities().stream()
+                .filter(e -> "Person".equals(e.getSchema()) && !e.getId().equals(barley.getId())).findFirst().orElseThrow();
+        assertTrue(former.getValues("notes").contains("pep_class: " + DePepEuroparlParser.PEP_CLASS_FORMER));
+
         // Vérifications de conformité Story 17
         assertEquals(Set.of(DePepEuroparlParser.POSITION), barley.getValues("position"),
                 "Titre officiel strict allemand exigé par la Story 17");
