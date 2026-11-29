@@ -120,5 +120,9 @@ class DePepBafinParserTest {
 
         assertThat(dataset.qualityReport().getTotalRejected()).isZero();
         assertThat(dataset.entities().stream().filter(e -> "Person".equals(e.getSchema())).count()).isEqualTo(7);
+        // Story 2 : chaque fiche porte sa classe D1 et le niveau fédéral.
+        assertThat(dataset.entities().stream().filter(e -> "Person".equals(e.getSchema())))
+                .allSatisfy(p -> assertThat(p.getValues("notes")).contains("level: FEDERAL")
+                        .anyMatch(n -> n.startsWith("pep_class: D1 (")));
     }
 }

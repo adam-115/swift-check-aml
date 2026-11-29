@@ -148,6 +148,9 @@ public class DePepLandConstitutionalCourtsParser implements Iparser {
                 person.addValue("position", m.role() + " – " + c.name());
                 person.addValue("sourceUrl", c.url());
                 person.addValue("notes", m.note());
+                // Story 2 : juges constitutionnels en C1 (AMLD5 art. 3(9) d), niveau des Länder.
+                person.addValue("notes", "pep_class: C1 (" + m.role() + " – " + c.name() + ")");
+                person.addValue("notes", "level: LAENDER");
                 dataset.addEntity(person);
 
                 boolean ended = m.endDate() != null && !m.endDate().isAfter(today);

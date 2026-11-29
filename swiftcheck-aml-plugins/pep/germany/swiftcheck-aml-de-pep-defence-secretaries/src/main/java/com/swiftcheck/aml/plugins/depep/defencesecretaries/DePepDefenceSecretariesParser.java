@@ -389,6 +389,9 @@ public class DePepDefenceSecretariesParser implements Iparser {
             person.addValue("summary", sp.notes());
             person.addValue("notes", sp.notes());
         }
+        // Story 2 : secrétaires d'État du BMVg en A.1 (tableau des sources), niveau fédéral.
+        person.addValue("notes", "pep_class: A1 (" + sp.positionName() + ")");
+        person.addValue("notes", "level: FEDERAL");
 
         dataset.addEntity(person);
 

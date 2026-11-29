@@ -516,6 +516,8 @@ public class DePepDefenceHeerParser implements Iparser {
             person.addValue("notes", cp.notes());
         }
 
+        // Story 2 : classe F1 et niveau ; officiers supérieurs et civils marqués pep_candidate.
+        VitaSupport.pepClassNotes(cp.rank(), cp.positionName()).forEach(n -> person.addValue("notes", n));
         dataset.addEntity(person);
 
         if (cp.photoUrl() != null && !cp.photoUrl().isBlank()) {

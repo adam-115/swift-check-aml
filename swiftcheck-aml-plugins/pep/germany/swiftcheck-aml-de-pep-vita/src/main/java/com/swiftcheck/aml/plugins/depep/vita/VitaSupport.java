@@ -101,6 +101,22 @@ public final class VitaSupport {
         return rank != null && rank.matches("(?i)(vize)?präsident(in)?|(erste[r]?\\s+)?direktor(in)?\\b.*");
     }
 
+    /**
+     * Story 2 : notes de classe des fiches Défense. Toutes les pages de la Bundeswehr sont en F.1 dans le tableau des
+     * sources ; seuls les officiers généraux et amiraux sont des PEP F.1 stricts. Les officiers supérieurs et les
+     * fonctions civiles de tête des Bundesämter sont marqués {@code pep_candidate: true}, comme à la Bundesbank.
+     */
+    public static List<String> pepClassNotes(String rank, String positionName) {
+        List<String> notes = new ArrayList<>();
+        notes.add("pep_class: F1 (" + positionName + ")");
+        notes.add("level: FEDERAL");
+        if (rank == null || !VitaDocuments.GENERAL_RANKS.matcher(rank).matches()) {
+            notes.add("pep_candidate: true (" + (isCivilHead(rank) ? "fonction civile de tête"
+                    : "officier supérieur") + ", hors F.1 strict)");
+        }
+        return notes;
+    }
+
     /** Notes de preuve d'un CV, jointes par des retours à la ligne (format des notes des parsers Défense). */
     public static String evidence(Vita v) {
         return String.join("\n", v.evidenceNotes(LocalDate.now(ZoneOffset.UTC).toString()));

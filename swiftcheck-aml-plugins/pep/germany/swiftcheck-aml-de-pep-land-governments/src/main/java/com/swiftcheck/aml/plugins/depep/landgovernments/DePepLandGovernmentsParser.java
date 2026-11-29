@@ -450,6 +450,9 @@ public class DePepLandGovernmentsParser implements Iparser {
             person.addValue("summary", m.cvSummary());
             person.addValue("notes", "Lebenslauf : " + m.cvSummary());
         }
+        // Story 2 : Landesregierungen en A3, niveau des Länder.
+        person.addValue("notes", "pep_class: A3 (" + m.role() + " – " + m.landName() + ")");
+        person.addValue("notes", "level: LAENDER");
         dataset.addEntity(person);
 
         FtmEntity position = dataset.newEntity("Position", m.landName().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-"), isMp ? "mp" : "minister");

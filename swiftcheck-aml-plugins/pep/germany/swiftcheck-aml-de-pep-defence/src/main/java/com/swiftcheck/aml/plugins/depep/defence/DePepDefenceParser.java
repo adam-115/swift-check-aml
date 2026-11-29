@@ -569,6 +569,9 @@ public class DePepDefenceParser implements Iparser {
             person.addValue("summary", m.notes());
             person.addValue("notes", m.notes());
         }
+        // Story 2 : ministre A1, anciens ministres A2 (gwgClass), niveau fédéral.
+        person.addValue("notes", "pep_class: " + m.gwgClass().replace(".", "") + " (" + m.positionName() + ")");
+        person.addValue("notes", "level: FEDERAL");
 
         dataset.addEntity(person);
 
@@ -604,6 +607,9 @@ public class DePepDefenceParser implements Iparser {
             person.addValue("summary", g.notes());
             person.addValue("notes", g.notes());
         }
+        // Story 2 : Generalinspekteur, officier général en F1.
+        person.addValue("notes", "pep_class: F1 (" + g.positionName() + ")");
+        person.addValue("notes", "level: FEDERAL");
 
         dataset.addEntity(person);
 

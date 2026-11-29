@@ -191,4 +191,16 @@ class VitaDocumentsTest {
         assertEquals("Brigadegeneral", l.rank());
         assertEquals("Dr.", l.title());
     }
+
+    @org.junit.jupiter.api.Test
+    void generalsAreStrictF1AndOthersAreCandidates() {
+        assertEquals(java.util.List.of("pep_class: F1 (Kommandeur 10. Panzerdivision)", "level: FEDERAL"),
+                VitaSupport.pepClassNotes("Generalmajor", "Kommandeur 10. Panzerdivision"));
+        assertEquals(java.util.List.of("pep_class: F1 (Kommandeur Panzerbataillon 393)", "level: FEDERAL",
+                "pep_candidate: true (officier supérieur, hors F.1 strict)"),
+                VitaSupport.pepClassNotes("Oberstleutnant", "Kommandeur Panzerbataillon 393"));
+        assertEquals("pep_candidate: true (fonction civile de tête, hors F.1 strict)",
+                VitaSupport.pepClassNotes("Präsidentin", "Präsidentin BAAINBw").get(2));
+        assertEquals(2, VitaSupport.pepClassNotes("Vizeadmiral", "Befehlshaber der Flotte").size());
+    }
 }

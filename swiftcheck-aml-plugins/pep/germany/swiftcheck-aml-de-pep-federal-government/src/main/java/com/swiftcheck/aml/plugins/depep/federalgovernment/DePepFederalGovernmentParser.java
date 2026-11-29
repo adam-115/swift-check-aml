@@ -412,6 +412,9 @@ public class DePepFederalGovernmentParser implements Iparser {
             person.addValue("summary", m.cvSummary());
             person.addValue("notes", "Lebenslauf : " + m.cvSummary());
         }
+        // Story 2 : Bundeskabinett en A2 (tableau des sources) ; chef du gouvernement en A1, comme le DIP.
+        person.addValue("notes", "pep_class: " + (isChancellor ? "A1" : "A2") + " (" + m.role() + ")");
+        person.addValue("notes", "level: FEDERAL");
         dataset.addEntity(person);
 
         if (m.photo() != null) {

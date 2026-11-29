@@ -492,6 +492,9 @@ public class DePepBafinParser implements Iparser {
                 person.addValue("summary", m.cvSummary());
                 person.addValue("notes", "Lebenslauf : " + m.cvSummary());
             }
+            // Story 2 : direction de la BaFin en D1 (tableau des sources).
+            person.addValue("notes", "pep_class: D1 (" + m.role() + ")");
+            person.addValue("notes", "level: FEDERAL");
             dataset.addEntity(person);
 
             FtmEntity occ = dataset.newEntity("Occupancy", m.cleanName(), "direktorium");

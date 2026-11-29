@@ -404,6 +404,8 @@ public class DePepFederalCourtsParser implements Iparser {
                         ? "Fonction et nom de famille : plan de répartition officiel de la cour. Prénom : " + j.nameSource() + "."
                         : "Fonction et nom de famille : plan de répartition officiel de la cour. Prénom non trouvé dans les "
                         + "publications officielles (" + j.missing() + ").");
+                person.addValue("notes", "pep_class: C1 (" + role + ")");
+                person.addValue("notes", "level: FEDERAL");
                 dataset.addEntity(person);
 
                 FtmEntity occ = dataset.newEntity("Occupancy", c.key(), j.fullName(), "plan");
@@ -585,6 +587,9 @@ public class DePepFederalCourtsParser implements Iparser {
                     person.addValue("summary", m.cvSummary());
                     person.addValue("notes", "Lebenslauf : " + m.cvSummary());
                 }
+                // Story 2 : juges des cours suprêmes fédérales et du BVerfG en C1.
+                person.addValue("notes", "pep_class: C1 (" + m.role() + " – " + c.name() + ")");
+                person.addValue("notes", "level: FEDERAL");
                 dataset.addEntity(person);
 
                 boolean ended = m.end() != null && !m.end().isAfter(today);
