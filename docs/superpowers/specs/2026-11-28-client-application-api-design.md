@@ -46,10 +46,13 @@ Vocabulaire : l'**application** appelle l'API ; le **sujet** est la personne ou 
 
 ## Keycloak
 
-- Un client « ressource » `swiftcheck-client-api` portant le rôle client `aml-client`.
-- Un client confidentiel par application : compte de service, rôle `swiftcheck-client-api / aml-client`,
-  mapper « Audience » qui ajoute `swiftcheck-client-api` à `aud`.
-- Même realm que swift-check-aml (même `issuer-uri`) — choix de cette version.
+Mode simplifié (décidé le 28/11, par défaut) : un seul client confidentiel par application, avec compte de service,
+dans le realm de swift-check-aml (même `issuer-uri`). Keycloak prouve l'identité (`azp`) ; les droits sont décidés par
+SwiftCheck (application enregistrée et active, datasets accordés). `client.api.forbidden-client-ids`
+(`swiftcheck-frontend` par défaut) ne peut jamais être une application cliente, à l'enregistrement comme à l'appel.
+
+Double sécurité facultative : `client.api.audience` (client « ressource » `swiftcheck-client-api` exigé dans `aud`) et
+`client.api.role` (rôle `aml-client` exigé sur ce client) ; vides par défaut.
 
 ## Contrat
 
@@ -68,8 +71,16 @@ Réponse 200 (en-tête `X-Request-Id` identique) :
   "yente": { "status": 200, "results": [ … ], "total": { … }, "query": { … } } }
 ```
 
-`yente` est la réponse de Yente pour la requête, sans transformation. Seuil et `cutoff` : `client.api.match-threshold`
-(par défaut `SCREENING_MIN_SCORE`, 0,7) ; `limit` de 1 à 50, 10 par défaut.
+`yente` est la réponse de Yente pour la requête, sans transformation. Seuil et `cutoff` : champ `threshold` de la
+requête s'il est donné (de `client.api.min-threshold`, 0,5, à 1), sinon `client.api.match-threshold` (par défaut
+`SCREENING_MIN_SCORE`, 0,7) ; `limit` de 1 à 50, 10 par défaut. Ajouté le 28/11 pour avo-maitrise, dont les seuils
+« suspect » et « bloqué » sont 0,50 et 0,60.
+
+Ajoutés le 28/11 pour avo-maitrise :
+- `GET /api/client/v1/entities/{id}` : la fiche Yente (`{requestId, calledAt, entity}`), seulement si l'un de ses
+  datasets est accordé (ou `default`) ; sinon 404 `ENTITY_NOT_FOUND`, comme une fiche inexistante. Historisé
+  (`schema_name` = `entity`).
+- `GET /api/client/v1/health` : 200 `{"status":"UP"}` ou 503 `{"status":"DOWN"}` selon `/readyz` de Yente ; non historisé.
 
 Erreurs (corps `{ requestId, error, message }`) :
 

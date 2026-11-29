@@ -20,8 +20,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Seul point de contact de l'API client avec Yente : {@code POST /match/{dataset}}, une requête à la fois.
- * Aucun autre appel de Yente n'est atteignable depuis l'API client (ni {@code /updatez}, ni l'administration).
+ * Seul point de contact de l'API client avec Yente : {@code POST /match/{dataset}} (une requête à la fois),
+ * {@code GET /entities/{id}} et {@code GET /readyz}. Aucun autre appel de Yente n'est atteignable depuis l'API client
+ * (ni {@code /updatez}, ni l'administration).
  */
 @Component
 public class YenteMatchGateway {
@@ -41,7 +42,38 @@ public class YenteMatchGateway {
         this.httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(timeout)
+                // /entities/{id} redirige (308) un identifiant fusionné vers l'identifiant canonique
+                .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
+    }
+
+    /**
+     * {@code GET /entities/{id}} : une fiche Yente.
+     *
+     * @param entityId déjà validé par l'appelant (lettres, chiffres, {@code .}, {@code _} et {@code -} seulement)
+     */
+    public YenteResponse entity(String entityId) throws YenteUnavailableException, YenteTimeoutException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(yenteUrl + "/entities/" + URLEncoder.encode(entityId, StandardCharsets.UTF_8)))
+                .timeout(timeout)
+                .header("Accept", "application/json")
+                .GET()
+                .build();
+        return send(request);
+    }
+
+    /** {@code GET /readyz} : Yente répond et ses index sont prêts. */
+    public boolean ready() {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(yenteUrl + "/readyz"))
+                    .timeout(timeout)
+                    .GET()
+                    .build();
+            return send(request).status() == 200;
+        } catch (YenteUnavailableException | YenteTimeoutException e) {
+            return false;
+        }
     }
 
     /** Réponse brute de Yente : statut HTTP et corps. */
@@ -78,6 +110,10 @@ public class YenteMatchGateway {
                 .header("Accept", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                 .build();
+        return send(request);
+    }
+
+    private YenteResponse send(HttpRequest request) throws YenteUnavailableException, YenteTimeoutException {
         try {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             return new YenteResponse(response.statusCode(), response.body());

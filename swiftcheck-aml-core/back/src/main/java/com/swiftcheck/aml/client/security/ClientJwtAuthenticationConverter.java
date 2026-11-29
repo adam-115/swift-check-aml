@@ -55,7 +55,8 @@ public class ClientJwtAuthenticationConverter implements Converter<Jwt, Abstract
     private Collection<GrantedAuthority> extractRoles(Jwt jwt) {
         Set<GrantedAuthority> authorities = new LinkedHashSet<>();
         Map<String, Object> resourceAccess = jwt.getClaim("resource_access");
-        if (resourceAccess == null) {
+        // Mode simplifié (pas de client ressource) : aucun rôle n'est lu, les droits sont décidés par SwiftCheck
+        if (resourceAccess == null || resourceClientId == null || resourceClientId.isBlank()) {
             return authorities;
         }
         Object client = resourceAccess.get(resourceClientId);

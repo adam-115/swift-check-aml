@@ -112,14 +112,15 @@ html { scroll-behavior: smooth; }
       <li><a href="#jeton">1. Obtenir un jeton</a></li>
       <li><a href="#verifier">2. Vérifier un sujet</a></li>
       <li><a href="#reponse">3. Lire la réponse</a></li>
+      <li><a href="#autres">4. Fiche et état du service</a></li>
       <li><a href="#erreurs">Erreurs et reprises</a></li>
       <li><a href="#exemples">Exemples de code</a></li>
       <li><a href="#pratiques">Bonnes pratiques</a></li>
     </ol>
     <p>Partie B · Administrer</p>
     <ol>
-      <li><a href="#kc-socle">Keycloak : une seule fois</a></li>
-      <li><a href="#kc-client">Keycloak : nouveau client</a></li>
+      <li><a href="#kc-socle">Qui décide quoi</a></li>
+      <li><a href="#kc-client">Keycloak : créer le client</a></li>
       <li><a href="#kc-test">Tester le jeton</a></li>
       <li><a href="#sc-enregistrer">Enregistrer dans SwiftCheck</a></li>
       <li><a href="#transmettre">Transmettre au client</a></li>
@@ -137,7 +138,7 @@ html { scroll-behavior: smooth; }
         l'API de vérification sanctions et PEP de SwiftCheck, et interprète la réponse. La partie B décrit comment
         l'administrateur crée l'accès d'une nouvelle application.</p>
       <div class="meta">
-        <span>Point d'entrée : <code>POST /api/client/v1/verification</code></span>
+        <span>Point d'entrée : <code>POST /api/client/v1/verification</code>, plus <code>GET …/entities/{id}</code> et <code>GET …/health</code></span>
         <span>Authentification : OAuth 2.0 <code>client_credentials</code></span>
       </div>
     </header>
@@ -227,6 +228,7 @@ html { scroll-behavior: smooth; }
         <tr><td><code>properties</code></td><td>oui</td><td>Propriétés du sujet ; chaque valeur est une <strong>liste</strong> de chaînes. Au moins une valeur non vide, en pratique <code>name</code>.</td></tr>
         <tr><td><code>externalReference</code></td><td>non</td><td>Votre référence de dossier (255 caractères au plus). Elle est conservée avec l'appel et facilite les contrôles.</td></tr>
         <tr><td><code>limit</code></td><td>non</td><td>Nombre maximal de résultats, de <span class="num">1</span> à <span class="num">50</span>. <span class="num">10</span> par défaut.</td></tr>
+        <tr><td><code>threshold</code></td><td>non</td><td>Score minimal des résultats renvoyés, de <span class="num">0,5</span> à <span class="num">1</span>. <span class="num">0,7</span> par défaut. Un seuil plus bas renvoie plus de correspondances à examiner.</td></tr>
       </tbody>
     </table></div>
 
@@ -282,7 +284,7 @@ html { scroll-behavior: smooth; }
       <tbody>
         <tr><td><code>requestId</code></td><td>Identifiant unique de l'appel. <strong>Conservez-le dans votre dossier</strong> : il permet de retrouver l'appel exact dans SwiftCheck en cas de contrôle ou de contestation.</td></tr>
         <tr><td><code>yente.results</code></td><td>Correspondances trouvées, de la plus probable à la moins probable. Liste vide : aucune correspondance au-dessus du seuil dans les datasets interrogés.</td></tr>
-        <tr><td><code>score</code></td><td>Ressemblance entre votre sujet et la fiche, de <span class="num">0</span> à <span class="num">1</span>. Seuls les résultats à partir de <span class="num">0,7</span> sont renvoyés.</td></tr>
+        <tr><td><code>score</code></td><td>Ressemblance entre votre sujet et la fiche, de <span class="num">0</span> à <span class="num">1</span>. Seuls les résultats à partir du seuil (<code>threshold</code>, <span class="num">0,7</span> par défaut) sont renvoyés.</td></tr>
         <tr><td><code>match</code></td><td><code>true</code> : correspondance probable, à examiner par un analyste avant toute décision.</td></tr>
         <tr><td><code>datasets</code></td><td>Listes d'où vient la fiche (sanctions, PEP…).</td></tr>
         <tr><td><code>properties.topics</code></td><td>Nature du risque : <code>sanction</code>, <code>role.pep</code>, <code>role.rca</code> (proche d'une PEP), <code>crime</code>…</td></tr>
@@ -290,6 +292,33 @@ html { scroll-behavior: smooth; }
     </table></div>
     <div class="note"><p>Un résultat est une <strong>alerte à examiner</strong>, pas une décision automatique. L'homonymie
       est fréquente : comparez la date de naissance, la nationalité et la fonction avant de conclure.</p></div>
+
+    <h2 id="autres">4. Relire une fiche, surveiller le service</h2>
+    <h3>Relire une fiche</h3>
+    <p>Pour suivre une fiche déjà trouvée, par exemple pour savoir si elle a changé depuis la décision d'un analyste,
+      appelez-la par son <code>id</code>. Elle n'est renvoyée que si l'un de ses datasets est accordé à votre
+      application ; sinon la réponse est <span class="num">404</span>, comme pour une fiche inexistante.</p>
+    <div class="code"><span class="label">Requête</span><button class="copy" type="button">Copier</button><pre><code>curl -s "https://&lt;swiftcheck&gt;/api/client/v1/entities/Q12345" \
+  -H "Authorization: Bearer $ACCESS_TOKEN"</code></pre></div>
+    <div class="code"><span class="label">Réponse 200</span><button class="copy" type="button">Copier</button><pre><code>{
+  "requestId": "5d1f0a2e-8c4b-4f6e-a3d7-9b2c1e0f4a68",
+  "calledAt": "2026-11-28T10:20:11.052",
+  "entity": {
+    "id": "Q12345",
+    "caption": "Jean Dupont",
+    "schema": "Person",
+    "datasets": ["fr_pep_hatvp"],
+    "last_change": "2026-11-20T10:00:00",
+    "properties": { "name": ["Jean Dupont"], "topics": ["role.pep"] }
+  }
+}</code></pre></div>
+    <h3>Surveiller le service</h3>
+    <p><code>GET /api/client/v1/health</code>, avec le même jeton, vérifie aussi que votre application est
+      reconnue : <span class="num">403</span> <code>APPLICATION_UNKNOWN</code> ou <code>APPLICATION_INACTIVE</code> sinon.
+      Quand elle l'est, la réponse donne l'état du moteur et les datasets qui vous sont accordés :
+      <span class="num">200</span> si le moteur est prêt, <span class="num">503</span> sinon. Idéal pour un bouton
+      « Tester la connexion ». Cet appel n'est pas enregistré dans l'historique.</p>
+    <div class="code"><span class="label">Réponse 200</span><button class="copy" type="button">Copier</button><pre><code>{ "status": "UP", "application": "avo-maitrise (cabinet X)", "datasets": ["default"] }</code></pre></div>
 
     <h2 id="erreurs">Erreurs et reprises</h2>
     <p>Les erreurs de SwiftCheck ont toutes la même forme :</p>
@@ -303,7 +332,7 @@ html { scroll-behavior: smooth; }
       <tbody>
         <tr><td class="num">400</td><td><code>INVALID_REQUEST</code></td><td>Champ manquant ou invalide</td><td>Corriger la requête ; ne pas réessayer telle quelle</td></tr>
         <tr><td class="num">401</td><td><em>(corps vide)</em></td><td>Jeton absent, expiré ou non destiné à l'API</td><td>Redemander un jeton, puis réessayer une fois</td></tr>
-        <tr><td class="num">403</td><td><em>(corps vide)</em></td><td>Le jeton n'a pas le rôle d'accès à l'API</td><td>Contacter l'administrateur SwiftCheck</td></tr>
+        <tr><td class="num">403</td><td><em>(corps vide)</em></td><td>Le jeton n'a pas le rôle d'accès à l'API (si l'administrateur l'exige)</td><td>Contacter l'administrateur SwiftCheck</td></tr>
         <tr><td class="num">403</td><td><code>APPLICATION_UNKNOWN</code></td><td>Application non enregistrée dans SwiftCheck</td><td>Contacter l'administrateur</td></tr>
         <tr><td class="num">403</td><td><code>APPLICATION_INACTIVE</code></td><td>Application désactivée</td><td>Contacter l'administrateur</td></tr>
         <tr><td class="num">403</td><td><code>DATASET_FORBIDDEN</code></td><td>Dataset non accordé</td><td>Utiliser un dataset accordé, ou en demander l'accès</td></tr>
@@ -433,26 +462,36 @@ console.log(result.requestId, result.yente.results.length, 'correspondance(s)');
 
     <span class="part">Partie B — Pour l'administrateur SwiftCheck</span>
 
-    <h2 id="kc-socle">Keycloak : à faire une seule fois</h2>
-    <p>Dans le realm utilisé par SwiftCheck, créez le client qui <strong>représente l'API</strong>. Les applications
-      clientes recevront un rôle sur ce client, et leurs jetons le nommeront comme destinataire.</p>
-    <ol class="steps">
-      <li><strong>Clients → Create client</strong>Client type <code>OpenID Connect</code>, Client ID <code>swiftcheck-client-api</code>, puis <em>Next</em>.</li>
-      <li><strong>Capability config</strong>Client authentication <em>On</em>. Décochez <em>Standard flow</em>, <em>Direct access grants</em> et <em>Service accounts roles</em> : ce client ne se connecte jamais lui-même. <em>Next</em>, puis <em>Save</em>.</li>
-      <li><strong>Onglet Roles → Create role</strong>Role name <code>aml-client</code>, description « Accès à l'API de vérification SwiftCheck », <em>Save</em>.</li>
-    </ol>
-    <div class="note"><p>Ces deux noms correspondent aux paramètres <code>CLIENT_API_AUDIENCE</code> et
-      <code>CLIENT_API_ROLE</code> du serveur. Si vous en choisissez d'autres, modifiez ces paramètres.</p></div>
+    <h2 id="kc-socle">Qui décide quoi</h2>
+    <p>Keycloak sert seulement à <strong>prouver l'identité</strong> de l'application. Tous ses
+      <strong>droits</strong> se gèrent dans SwiftCheck, page « Applications clientes ».</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Question</th><th>Qui y répond</th></tr></thead>
+      <tbody>
+        <tr><td>Est-ce vraiment cette application ?</td><td><strong>Keycloak</strong>, avec le secret du client</td></tr>
+        <tr><td>A-t-elle le droit d'appeler SwiftCheck ?</td><td><strong>SwiftCheck</strong> : application enregistrée et active</td></tr>
+        <tr><td>Sur quelles listes ?</td><td><strong>SwiftCheck</strong> : datasets accordés</td></tr>
+        <tr><td>Couper l'accès</td><td><strong>SwiftCheck</strong> : bouton « Désactivée », effet immédiat</td></tr>
+      </tbody>
+    </table></div>
+    <p>À chaque appel, SwiftCheck vérifie que le jeton est signé par le realm de SwiftCheck, que le client du jeton
+      (<code>azp</code>) est enregistré et actif, puis que le dataset demandé lui est accordé. Le client des utilisateurs
+      de SwiftCheck (<code>swiftcheck-frontend</code>) ne peut jamais être enregistré comme application cliente.</p>
 
-    <h2 id="kc-client">Keycloak : ajouter une nouvelle application</h2>
+    <h2 id="kc-client">Keycloak : créer le client de l'application</h2>
+    <p>Dans la console d'administration de Keycloak, realm <strong>de SwiftCheck</strong> (par exemple
+      <code>swift-check-test</code>), et non celui de l'application cliente : SwiftCheck n'accepte que les jetons de son
+      propre realm.</p>
     <ol class="steps">
       <li><strong>Clients → Create client</strong>Client type <code>OpenID Connect</code>. Client ID explicite et stable, par exemple <code>avo-maitrise-cabinet-x</code> : c'est la clé qui relie Keycloak à SwiftCheck. <em>Next</em>.</li>
       <li><strong>Capability config</strong>Client authentication <em>On</em>, Authorization <em>Off</em>. Cochez seulement <em>Service accounts roles</em> ; décochez <em>Standard flow</em> et <em>Direct access grants</em>. <em>Next</em>, laissez les URL vides, <em>Save</em>.</li>
-      <li><strong>Onglet Service accounts roles → Assign role</strong>Choisissez le filtre <em>Filter by clients</em>, cherchez <code>swiftcheck-client-api</code>, cochez <code>aml-client</code>, puis <em>Assign</em>.</li>
-      <li><strong>Onglet Client scopes → <code>&lt;client-id&gt;-dedicated</code> → Configure a new mapper → Audience</strong>Name <code>audience-swiftcheck-client-api</code>, Included Client Audience <code>swiftcheck-client-api</code>, <em>Add to access token</em> <em>On</em>, puis <em>Save</em>. Sans ce mapper, SwiftCheck refuse le jeton (401).</li>
-      <li><strong>Onglet Credentials</strong>Copiez le <em>Client secret</em>. Vous le transmettrez au client par un canal sûr.</li>
-      <li><strong>Facultatif : onglet Advanced → Access Token Lifespan</strong>Laissez la valeur du realm (5 minutes par défaut) ; ne dépassez pas 15 minutes.</li>
+      <li><strong>Onglet Credentials</strong>Copiez le <em>Client secret</em>. Vous le transmettrez à l'application par un canal sûr.</li>
     </ol>
+    <div class="note"><p><strong>Double sécurité, facultative.</strong> Pour que Keycloak contrôle aussi le droit
+      d'accès : créez un client <code>swiftcheck-client-api</code> avec un rôle client <code>aml-client</code>,
+      attribuez ce rôle à l'application (onglet <em>Service accounts roles</em>), ajoutez-lui un mapper
+      <em>Audience</em> vers <code>swiftcheck-client-api</code>, puis renseignez <code>CLIENT_API_AUDIENCE</code> et
+      <code>CLIENT_API_ROLE</code> sur le serveur. Les jetons sans ce rôle ou ce destinataire sont alors refusés.</p></div>
 
     <h2 id="kc-test">Tester le jeton</h2>
     <p>Demandez un jeton avec l'identifiant et le secret, puis lisez son contenu <strong>sur votre poste</strong>, sans le
@@ -462,12 +501,12 @@ console.log(result.requestId, result.yente.results.length, 'correspondance(s)');
 $p = $r.access_token.Split('.')[1].Replace('-', '+').Replace('_', '/')
 $p = $p.PadRight($p.Length + (4 - $p.Length % 4) % 4, '=')
 [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($p)) | ConvertFrom-Json |
-  Select-Object azp, aud, resource_access | ConvertTo-Json -Depth 5</code></pre></div>
+  Select-Object iss, azp | ConvertTo-Json</code></pre></div>
     <p>Le jeton est correct si l'on trouve :</p>
     <ul>
-      <li><code>azp</code> : l'identifiant du client, par exemple <code>avo-maitrise-cabinet-x</code> ;</li>
-      <li><code>aud</code> : contient <code>swiftcheck-client-api</code> ;</li>
-      <li><code>resource_access.swiftcheck-client-api.roles</code> : contient <code>aml-client</code>.</li>
+      <li><code>iss</code> : l'adresse du realm de SwiftCheck ;</li>
+      <li><code>azp</code> : l'identifiant du client, par exemple <code>avo-maitrise-cabinet-x</code>, exactement celui
+        que vous enregistrerez dans SwiftCheck.</li>
     </ul>
 
     <h2 id="sc-enregistrer">Enregistrer l'application dans SwiftCheck</h2>
@@ -504,9 +543,8 @@ $p = $p.PadRight($p.Length + (4 - $p.Length % 4) % 4, '=')
     <div class="table-wrap"><table>
       <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Correction</th></tr></thead>
       <tbody>
-        <tr><td>401 alors que le jeton est récent</td><td><code>aud</code> ne contient pas <code>swiftcheck-client-api</code></td><td>Ajouter le mapper Audience (étape 4 de la création du client)</td></tr>
-        <tr><td>401 avec un autre realm</td><td>Le jeton vient d'un autre realm que celui du serveur</td><td>Créer le client dans le realm de SwiftCheck</td></tr>
-        <tr><td>403 sans corps</td><td>Rôle <code>aml-client</code> absent ou attribué sur un autre client</td><td>Onglet Service accounts roles, rôle du client <code>swiftcheck-client-api</code></td></tr>
+        <tr><td>401</td><td>Le jeton vient d'un autre realm que celui du serveur, ou il a expiré</td><td>Créer le client dans le realm de SwiftCheck ; redemander un jeton</td></tr>
+        <tr><td>401 ou 403 sans corps, double sécurité active</td><td>Mapper Audience ou rôle <code>aml-client</code> manquant</td><td>Voir l'encadré « Double sécurité »</td></tr>
         <tr><td>403 <code>APPLICATION_UNKNOWN</code></td><td>Client ID absent de SwiftCheck ou mal orthographié</td><td>Comparer <code>azp</code> du jeton avec le Client ID enregistré</td></tr>
         <tr><td>403 <code>DATASET_FORBIDDEN</code></td><td>Dataset non accordé</td><td>L'accorder dans la page « Applications clientes »</td></tr>
         <tr><td>503 <code>SCREENING_UNAVAILABLE</code></td><td>Yente arrêté ou injoignable</td><td>Vérifier l'écran Yente de SwiftCheck</td></tr>
@@ -518,9 +556,11 @@ $p = $p.PadRight($p.Length + (4 - $p.Length % 4) % 4, '=')
       <thead><tr><th>Variable</th><th>Défaut</th><th>Rôle</th></tr></thead>
       <tbody>
         <tr><td><code>KEYCLOAK_ISSUER_URI</code></td><td>—</td><td>Realm Keycloak dont les jetons sont acceptés (commun avec les utilisateurs)</td></tr>
-        <tr><td><code>CLIENT_API_AUDIENCE</code></td><td><code>swiftcheck-client-api</code></td><td>Destinataire attendu dans <code>aud</code></td></tr>
-        <tr><td><code>CLIENT_API_ROLE</code></td><td><code>aml-client</code></td><td>Rôle exigé sur ce client</td></tr>
-        <tr><td><code>CLIENT_API_MATCH_THRESHOLD</code></td><td class="num">0.7</td><td>Score minimal des résultats renvoyés</td></tr>
+        <tr><td><code>CLIENT_API_AUDIENCE</code></td><td><em>vide</em></td><td>Double sécurité : destinataire exigé dans <code>aud</code> ; vide = non contrôlé</td></tr>
+        <tr><td><code>CLIENT_API_ROLE</code></td><td><em>vide</em></td><td>Double sécurité : rôle exigé sur ce client ; vide = non contrôlé</td></tr>
+        <tr><td><code>CLIENT_API_FORBIDDEN_CLIENT_IDS</code></td><td><code>swiftcheck-frontend</code></td><td>Clients qui ne peuvent jamais être des applications clientes</td></tr>
+        <tr><td><code>CLIENT_API_MATCH_THRESHOLD</code></td><td class="num">0.7</td><td>Score minimal des résultats renvoyés quand la requête n'a pas de <code>threshold</code></td></tr>
+        <tr><td><code>CLIENT_API_MIN_THRESHOLD</code></td><td class="num">0.5</td><td>Plus petit <code>threshold</code> qu'une application peut demander</td></tr>
         <tr><td><code>CLIENT_API_YENTE_TIMEOUT_MS</code></td><td class="num">15000</td><td>Délai maximal d'une réponse de Yente</td></tr>
         <tr><td><code>CLIENT_HISTORY_RETENTION_DAYS</code></td><td class="num">1825</td><td>Après ce délai (5 ans), la requête et la réponse de chaque appel sont effacées ; <span class="num">0</span> désactive l'effacement</td></tr>
         <tr><td><code>CLIENT_HISTORY_PURGE_CRON</code></td><td><code>0 30 3 * * *</code></td><td>Heure de l'effacement quotidien</td></tr>

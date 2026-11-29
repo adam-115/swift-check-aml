@@ -71,6 +71,16 @@ class ClientJwtSecurityTest {
     }
 
     @Test
+    void modeSimplifieAucunRoleLu() {
+        Jwt token = jwt(List.of("account"), Map.of(
+                "swiftcheck-client-api", Map.of("roles", List.of("aml-client"))), "avo-maitrise-igri");
+        var auth = new ClientJwtAuthenticationConverter("").convert(token);
+
+        assertTrue(auth.getAuthorities().isEmpty());
+        assertEquals("avo-maitrise-igri", auth.getName());
+    }
+
+    @Test
     void nomDuRoleVersAutorite() {
         assertEquals("ROLE_AML_CLIENT", ClientJwtAuthenticationConverter.authorityOf("aml-client"));
     }

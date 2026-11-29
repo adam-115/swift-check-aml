@@ -106,7 +106,7 @@ class ClientVerificationServiceTest {
     private ClientVerificationService service(String yenteUrl, long timeoutMs) {
         ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
         return new ClientVerificationService(applications, rights, history,
-                new YenteMatchGateway(yenteUrl, timeoutMs), mapper, 0.7);
+                new YenteMatchGateway(yenteUrl, timeoutMs), mapper, 0.7, 0.5, new ForbiddenClientIds("swiftcheck-frontend"));
     }
 
     private ClientVerificationService service() {
@@ -161,6 +161,22 @@ class ClientVerificationServiceTest {
     }
 
     @Test
+    void frontJamaisApplicationClienteMemeEnregistre() {
+        ClientApplication front = new ClientApplication();
+        front.setId(9L);
+        front.setKeycloakClientId("swiftcheck-frontend");
+        front.setStatus(ClientApplicationStatus.ACTIVE);
+        when(applications.findByKeycloakClientId("swiftcheck-frontend")).thenReturn(Optional.of(front));
+
+        ClientVerificationService.Result result = service().verify("swiftcheck-frontend", request("default"));
+
+        assertEquals(403, result.status());
+        assertEquals("APPLICATION_UNKNOWN", ((ClientApiError) result.body()).error());
+        assertEquals(403, service().entity("SwiftCheck-Frontend", "Q1").status());
+        assertNull(lastPath.get());
+    }
+
+    @Test
     void applicationInactiveRefusee() {
         application.setStatus(ClientApplicationStatus.INACTIVE);
 
@@ -192,15 +208,128 @@ class ClientVerificationServiceTest {
 
     @Test
     void requetesInvalides() {
-        assertTrue(ClientVerificationService.validate(null) != null);
+        assertTrue(ClientVerificationService.validate(null, 0.5) != null);
         assertTrue(ClientVerificationService.validate(new ClientVerificationRequest("default", null,
-                Map.of("name", List.of("x")), null, null)) != null);
+                Map.of("name", List.of("x")), null, null), 0.5) != null);
         assertTrue(ClientVerificationService.validate(new ClientVerificationRequest("default", "Person",
-                Map.of("name", List.of(" ")), null, null)) != null);
+                Map.of("name", List.of(" ")), null, null), 0.5) != null);
         assertTrue(ClientVerificationService.validate(new ClientVerificationRequest("default", "Person",
-                Map.of("name", List.of("x")), null, 51)) != null);
+                Map.of("name", List.of("x")), null, 51), 0.5) != null);
         assertNull(ClientVerificationService.validate(new ClientVerificationRequest("default", "Person",
-                Map.of("name", List.of("x")), null, 50)));
+                Map.of("name", List.of("x")), null, 50), 0.5));
+        // Seuil choisi par le client : entre le plancher du serveur et 1
+        assertTrue(ClientVerificationService.validate(new ClientVerificationRequest("default", "Person",
+                Map.of("name", List.of("x")), null, null, 0.49), 0.5) != null);
+        assertTrue(ClientVerificationService.validate(new ClientVerificationRequest("default", "Person",
+                Map.of("name", List.of("x")), null, null, 1.01), 0.5) != null);
+        assertNull(ClientVerificationService.validate(new ClientVerificationRequest("default", "Person",
+                Map.of("name", List.of("x")), null, null, 0.5), 0.5));
+    }
+
+    @Test
+    void seuilChoisiParLeClientEnvoyeAYente() {
+        ClientVerificationRequest r = new ClientVerificationRequest("default", "Person",
+                Map.of("name", List.of("Jean Dupont")), null, null, 0.5);
+
+        assertEquals(200, service().verify(CLIENT_ID, r).status());
+        assertTrue(lastPath.get().startsWith("/match/default?threshold=0.5&cutoff=0.5&limit=10"), lastPath.get());
+    }
+
+    @Test
+    void seuilSousLePlancherRefuse() {
+        ClientVerificationRequest r = new ClientVerificationRequest("default", "Person",
+                Map.of("name", List.of("Jean Dupont")), null, null, 0.3);
+
+        ClientVerificationService.Result result = service().verify(CLIENT_ID, r);
+
+        assertEquals(400, result.status());
+        assertNull(lastPath.get());
+    }
+
+    private static final String ENTITY = "{\"id\":\"Q1\",\"caption\":\"Jean Dupont\",\"schema\":\"Person\","
+            + "\"datasets\":[\"fr_pep_hatvp\"],\"last_change\":\"2026-11-20T10:00:00\",\"properties\":{}}";
+
+    private static com.swiftcheck.aml.entities.ClientDataRight right(String dataset) {
+        com.swiftcheck.aml.entities.ClientDataRight r = new com.swiftcheck.aml.entities.ClientDataRight();
+        r.setDataset(dataset);
+        return r;
+    }
+
+    @Test
+    void ficheRenvoyeeAvecLeDatasetDefault() {
+        when(rights.findByClientApplicationIdOrderByDatasetAsc(7L)).thenReturn(List.of(right("default")));
+        yenteBody = ENTITY;
+
+        ClientVerificationService.Result result = service().entity(CLIENT_ID, "Q1");
+
+        assertEquals(200, result.status());
+        com.swiftcheck.aml.client.dto.ClientEntityResponse body =
+                assertInstanceOf(com.swiftcheck.aml.client.dto.ClientEntityResponse.class, result.body());
+        assertEquals("2026-11-20T10:00:00", body.entity().path("last_change").asText());
+        assertEquals("/entities/Q1", lastPath.get());
+        ClientHistory h = savedHistory();
+        assertEquals(ClientCallOutcome.SUCCESS, h.getOutcome());
+        assertEquals("entity", h.getSchemaName());
+        assertTrue(h.getRequestJson().contains("Q1"));
+    }
+
+    @Test
+    void ficheRenvoyeeSiUnDeSesDatasetsEstAccorde() {
+        when(rights.findByClientApplicationIdOrderByDatasetAsc(7L)).thenReturn(List.of(right("fr_pep_hatvp")));
+        yenteBody = ENTITY;
+
+        assertEquals(200, service().entity(CLIENT_ID, "Q1").status());
+    }
+
+    @Test
+    void ficheHorsDesDatasetsAccordesDevient404() {
+        when(rights.findByClientApplicationIdOrderByDatasetAsc(7L)).thenReturn(List.of(right("eu_fsf")));
+        yenteBody = ENTITY;
+
+        ClientVerificationService.Result result = service().entity(CLIENT_ID, "Q1");
+
+        assertEquals(404, result.status());
+        assertEquals("ENTITY_NOT_FOUND", ((ClientApiError) result.body()).error());
+        assertEquals(ClientCallOutcome.DATASET_FORBIDDEN, savedHistory().getOutcome());
+    }
+
+    @Test
+    void ficheInexistanteDevient404() {
+        yenteStatus = 404;
+        yenteBody = "{\"detail\":\"Not found\"}";
+
+        assertEquals(404, service().entity(CLIENT_ID, "Q404").status());
+    }
+
+    @Test
+    void identifiantDeFicheInvalideRefuse() {
+        assertEquals(400, service().entity(CLIENT_ID, "../updatez").status());
+        assertNull(lastPath.get());
+    }
+
+    @Test
+    void sante() {
+        yenteBody = "{\"status\":\"ok\"}";
+        when(rights.findByClientApplicationIdOrderByDatasetAsc(7L)).thenReturn(List.of(right("default")));
+        ClientVerificationService.Result up = service().health(CLIENT_ID);
+        assertEquals(200, up.status());
+        assertEquals("/readyz", lastPath.get());
+        assertEquals(Map.of("status", "UP", "application", "Cabinet X", "datasets", List.of("default")), up.body());
+
+        yenteStatus = 503;
+        assertEquals(503, service().health(CLIENT_ID).status());
+    }
+
+    @Test
+    void santeApplicationInconnueOuDesactivee() {
+        ClientVerificationService.Result unknown = service().health("inconnue");
+        assertEquals(403, unknown.status());
+        assertEquals("APPLICATION_UNKNOWN", ((ClientApiError) unknown.body()).error());
+
+        application.setStatus(ClientApplicationStatus.INACTIVE);
+        assertEquals("APPLICATION_INACTIVE", ((ClientApiError) service().health(CLIENT_ID).body()).error());
+        assertNull(lastPath.get());
+        verify(history, never()).save(any());
     }
 
     @Test

@@ -33,12 +33,15 @@ public class ClientApplicationAdminService {
     private final ClientApplicationRepository applications;
     private final ClientDataRightRepository rights;
     private final ClientHistoryRepository history;
+    private final com.swiftcheck.aml.client.ForbiddenClientIds forbiddenClientIds;
 
     public ClientApplicationAdminService(ClientApplicationRepository applications, ClientDataRightRepository rights,
-                                         ClientHistoryRepository history) {
+                                         ClientHistoryRepository history,
+                                         com.swiftcheck.aml.client.ForbiddenClientIds forbiddenClientIds) {
         this.applications = applications;
         this.rights = rights;
         this.history = history;
+        this.forbiddenClientIds = forbiddenClientIds;
     }
 
     @Transactional(readOnly = true)
@@ -57,6 +60,10 @@ public class ClientApplicationAdminService {
             throw new IllegalArgumentException("keycloakClientId et name sont obligatoires");
         }
         String clientId = request.keycloakClientId().trim();
+        if (forbiddenClientIds.contains(clientId)) {
+            throw new IllegalArgumentException("« " + clientId + " » est le client des utilisateurs de SwiftCheck : "
+                    + "il ne peut pas être une application cliente. Créez un client Keycloak dédié à l'application.");
+        }
         if (applications.existsByKeycloakClientId(clientId)) {
             throw new IllegalStateException("Application déjà enregistrée : " + clientId);
         }

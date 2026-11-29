@@ -29,4 +29,14 @@ public class ClientVerificationRequest {
     private String externalReference;
     /** Nombre maximal de résultats (1 à 50, 10 par défaut). */
     private Integer limit;
+    /**
+     * Score minimal des résultats renvoyés, de {@code client.api.min-threshold} (0,5 par défaut) à 1 ; facultatif,
+     * {@code client.api.match-threshold} (0,7) par défaut. Placé à la fin pour garder le constructeur existant.
+     */
+    private Double threshold;
+
+    public ClientVerificationRequest(String dataset, String schema, Map<String, List<String>> properties,
+                                     String externalReference, Integer limit) {
+        this(dataset, schema, properties, externalReference, limit, null);
+    }
 }
