@@ -51,5 +51,6 @@
         <module>swiftcheck-aml-de-pep-eu-institutions</module>
         <module>swiftcheck-aml-de-pep-defence-attaches</module>
         <module>swiftcheck-aml-de-pep-dip</module>
+        <module>swiftcheck-aml-de-pep-generalbundesanwalt</module>
     </modules>
 </project>

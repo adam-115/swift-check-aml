@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      de_pep_generalbundesanwalt (Story 13) : Generalbundesanwalt beim Bundesgerichtshof en poste et anciens titulaires
+      depuis 1950 (Classe J, Level 2), pages de structure de la Bundesanwaltschaft (Classe J, Level 3 : empreinte suivie
+      et apparition de noms signalee), pages institutionnelles (HORS-PEP, Level 4). Les 20 liens de la spec sont dans le
+      plugin ; une fiche liee depuis la liste des anciens titulaires est lue aussi. Dates de mandat prises sur les fiches
+      (ecart avec la liste journalise). structureSha : empreintes de reference du 30/11/2026, a remplacer apres revue
+      quand le message signale « REVIEW … empreinte changee ».
+      Nouvelle fonction PEP DE (categorie DE-d) : aucune fonction du referentiel ne couvrait le Generalbundesanwalt.
+    -->
+    <changeSet id="168-register-de-pep-generalbundesanwalt" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'de_pep_generalbundesanwalt'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP Allemagne - Generalbundesanwalt beim Bundesgerichtshof"/>
+            <column name="description" value="Generalbundesanwalt en poste et anciens titulaires depuis 1950 (dates de mandat des fiches officielles), structure de la Bundesanwaltschaft"/>
+            <column name="dataset_name" value="de_pep_generalbundesanwalt"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.generalbundesanwalt.de/DE/Generalbundesanwalt/generalbundesanwalt_node.html"/>
+            <column name="plugin_id" value="de-pep-generalbundesanwalt"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","coolingMonths":"12","structureSha":"{\"Organigramm-node.html\":\"96787bf9c5aef6ce916f31f422fc72ed92fee2cca6cd77a15a8b39b181898b78\",\"ueber-uns-Organigramm.png\":\"d3af856929b825c1744dd1b5745c8ded41e64144c81e97a4d13ca04062c6bbff\",\"Leitung_und_Verwaltung_node.html\":\"14bfb12aee36d14a91b6924386097469433f01856c00a81ec889ea0eb3487efa\"}"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques du Generalbundesanwalt : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Der Generalbundesanwalt beim Bundesgerichtshof"/>
+            <column name="notes" value="Story 13. Notes de fiche : pep_class J, pep_level, pep_status (ACTIVE_PEP, COOLING 12 mois apres la fin du mandat, FORMER), pep_other_function, date_mismatch, source + extracted_at + sha256. Page du titulaire en poste illisible = execution arretee (publication precedente conservee) ; autre page en erreur = SOURCE_BROKEN dans le message, la ligne de la liste remplace une fiche illisible."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+        <sql><![CDATA[
+            INSERT INTO pep_function (category_id, label, institution, expected_holders)
+            SELECT c.id, 'Procureur général fédéral (Generalbundesanwalt beim Bundesgerichtshof)',
+                   'Der Generalbundesanwalt beim Bundesgerichtshof', 1
+            FROM pep_category c
+            WHERE c.country_iso = 'DE' AND c.code = 'DE-d'
+              AND NOT EXISTS (SELECT 1 FROM pep_function f WHERE f.category_id = c.id
+                              AND f.label = 'Procureur général fédéral (Generalbundesanwalt beim Bundesgerichtshof)');
+
+            INSERT INTO pep_function_parser (function_id, parser_id, completeness, includes_former, covered_scope, gaps)
+            SELECT f.id, p.id, 'COMPLETE', TRUE,
+                   'Generalbundesanwalt en poste et les onze anciens titulaires depuis 1950, d''apres les fiches officielles de generalbundesanwalt.de.',
+                   'Bundesanwaelte et chefs de departement non publies nominativement (organigramme sans nom).'
+            FROM pep_function f
+            JOIN pep_category c ON c.id = f.category_id
+            JOIN parser p ON p.dataset_name = 'de_pep_generalbundesanwalt'
+            WHERE c.country_iso = 'DE'
+              AND f.label = 'Procureur général fédéral (Generalbundesanwalt beim Bundesgerichtshof)';
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>
