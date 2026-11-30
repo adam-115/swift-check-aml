@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Referentiel « 11 entites » v2, lot A : sept institutions europeennes, un parser autonome par site (int-pep-*),
+      tous les membres des organes, toutes nationalites. Parametre « pages » : tableau JSON des liens de la spec,
+      gardes a l'identique (ancre comprise), avec pour chacun l'organe, la Classe PEP (lettre), le Level (1 a 4),
+      « candidate » (pep_candidate : groupes consultatifs) et « hub » (page suivie sans liste de personnes).
+      Une page en erreur 4xx/5xx ou sans personne est notee SOURCE_BROKEN sans arreter les autres ; si aucune
+      personne n'est lue, l'execution echoue et la publication precedente est gardee.
+      Pas de lien pep_function_parser : aucune categorie PEP « institution de l'UE » sans pays n'existe.
+    -->
+
+    <changeSet id="164-register-int-pep-ecb" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ecb'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP institutions - Banque centrale europeenne et SSM"/>
+            <column name="description" value="Directoire, conseil des gouverneurs, conseil general de la BCE et conseil de surveillance prudentielle du MSU (toutes nationalites), d'apres ecb.europa.eu et bankingsupervision.europa.eu"/>
+            <column name="dataset_name" value="int_pep_ecb"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.ecb.europa.eu/ecb/decisions/html/index.fr.html"/>
+            <column name="plugin_id" value="int-pep-ecb"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.ecb.europa.eu/ecb/decisions/eb/html/index.fr.html\",\"organ\":\"Executive Board\",\"class\":\"D\",\"level\":1},{\"url\":\"https://www.ecb.europa.eu/ecb/decisions/govc/html/index.fr.html\",\"organ\":\"Governing Council\",\"class\":\"D\",\"level\":1},{\"url\":\"https://www.ecb.europa.eu/ecb/decisions/genc/html/index.fr.html\",\"organ\":\"General Council\",\"class\":\"D\",\"level\":2},{\"url\":\"https://www.ecb.europa.eu/ecb/decisions/ssm/html/index.fr.html\",\"organ\":\"Supervisory Board (SSM)\",\"class\":\"D\",\"level\":2},{\"url\":\"https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvbuch.fr.html\",\"organ\":\"Supervisory Board (SSM)\",\"class\":\"D\",\"level\":2},{\"url\":\"https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvelderson.fr.html\",\"organ\":\"Supervisory Board (SSM)\",\"class\":\"D\",\"level\":2},{\"url\":\"https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvdonnery.fr.html\",\"organ\":\"Supervisory Board (SSM)\",\"class\":\"D\",\"level\":2},{\"url\":\"https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvmachado.fr.html\",\"organ\":\"Supervisory Board (SSM)\",\"class\":\"D\",\"level\":2},{\"url\":\"https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvmontagner.fr.html\",\"organ\":\"Supervisory Board (SSM)\",\"class\":\"D\",\"level\":2},{\"url\":\"https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvtuominen.fr.html\",\"organ\":\"Supervisory Board (SSM)\",\"class\":\"D\",\"level\":2},{\"url\":\"https://www.ecb.europa.eu/ecb/decisions/html/index.fr.html\",\"organ\":\"Decision-making bodies\",\"class\":\"D\",\"level\":2,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) European Central Bank : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Banque centrale europeenne"/>
+            <column name="notes" value="Referentiel 11 entites v2, lot A : 11 liens de la spec. Notes de fiche : pep_class (lettre), pep_level (1 a 4), pep_candidate, source + extracted_at + sha256 du HTML brut. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="164-register-int-pep-amla" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_amla'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP institutions - AMLA (Autorite europeenne de lutte contre le blanchiment)"/>
+            <column name="description" value="Presidente, conseil executif, directeur executif et conseil general (compositions superviseurs et CRF, titulaires et suppleants), toutes nationalites, d'apres amla.europa.eu"/>
+            <column name="dataset_name" value="int_pep_amla"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.amla.europa.eu/about-amla/governance_en"/>
+            <column name="plugin_id" value="int-pep-amla"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.amla.europa.eu/about-amla/governance_en\",\"organ\":\"\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.amla.europa.eu/about-amla/governance/general-board_en\",\"organ\":\"General Board\",\"class\":\"D / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.amla.europa.eu/about-amla/governance/general-board/general-board-supervisory-composition_en\",\"organ\":\"General Board (supervisory composition)\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.amla.europa.eu/about-amla/governance/general-board/general-board-fiu-composition_en\",\"organ\":\"General Board (FIU composition)\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.amla.europa.eu/about-amla/governance/general-board/general-board-meetings_en\",\"organ\":\"General Board meetings\",\"class\":\"D / H\",\"level\":2,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Union europeenne, decision 2011/833/UE : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Anti-Money Laundering Authority (AMLA)"/>
+            <column name="notes" value="Referentiel 11 entites v2, lot A : 5 liens de la spec. Notes de fiche : pep_class (lettre), pep_level (1 a 4), pep_candidate, source + extracted_at + sha256 du HTML brut. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="164-register-int-pep-eba" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_eba'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP institutions - EBA (Autorite bancaire europeenne)"/>
+            <column name="description" value="President, conseil d'administration, conseil des autorites de surveillance (membres votants et observateurs) et Banking Stakeholder Group (pep_candidate), d'apres eba.europa.eu"/>
+            <column name="dataset_name" value="int_pep_eba"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.eba.europa.eu/about-us/organisation-and-governance"/>
+            <column name="plugin_id" value="int-pep-eba"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making\",\"organ\":\"Governance structure\",\"class\":\"D / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/board-supervisors\",\"organ\":\"Board of Supervisors\",\"class\":\"D / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/board-supervisors/members-and-observers\",\"organ\":\"Board of Supervisors\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/joint-committee\",\"organ\":\"Joint Committee of the ESAs\",\"class\":\"D / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/joint-board-appeal\",\"organ\":\"Joint Board of Appeal of the ESAs\",\"class\":\"D / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.eba.europa.eu/about-us/organisation-and-governance\",\"organ\":\"Organisation and governance\",\"class\":\"D / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/management-board/members\",\"organ\":\"Management Board\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/banking-stakeholder-group/members\",\"organ\":\"Banking Stakeholder Group\",\"class\":\"D / H\",\"level\":3,\"candidate\":true},{\"url\":\"https://www.eba.europa.eu/about-us/organisation-and-governance/internal-organisation\",\"organ\":\"Internal organisation\",\"class\":\"D / H\",\"level\":3,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Union europeenne, decision 2011/833/UE : reutilisation avec citation de la source"/>
+            <column name="attribution" value="European Banking Authority (EBA)"/>
+            <column name="notes" value="Referentiel 11 entites v2, lot A : 9 liens de la spec. Notes de fiche : pep_class (lettre), pep_level (1 a 4), pep_candidate, source + extracted_at + sha256 du HTML brut. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="164-register-int-pep-eif" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_eif'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP institutions - FEI (Fonds europeen d'investissement)"/>
+            <column name="description" value="Conseil d'administration (titulaires, suppleants, presidente), direction, college des commissaires aux comptes et comite d'ethique, d'apres eif.org"/>
+            <column name="dataset_name" value="int_pep_eif"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.eif.org/about-us/our-governance/board-of-directors"/>
+            <column name="plugin_id" value="int-pep-eif"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.eif.org/about-us/our-governance/board-of-directors\",\"organ\":\"Board of Directors\",\"class\":\"H / D\",\"level\":2},{\"url\":\"https://www.eif.org/about-us/leadership-and-people\",\"organ\":\"Management\",\"class\":\"H / D\",\"level\":2},{\"url\":\"https://www.eif.org/about-us/our-governance/audit-board\",\"organ\":\"Audit Board\",\"class\":\"H / D\",\"level\":2},{\"url\":\"https://www.eif.org/about-us/our-governance/ethics-and-compliance-committee\",\"organ\":\"Ethics and Compliance Committee\",\"class\":\"H / D\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) European Investment Fund : reutilisation avec citation de la source"/>
+            <column name="attribution" value="European Investment Fund (EIF)"/>
+            <column name="notes" value="Referentiel 11 entites v2, lot A : 4 liens de la spec. Notes de fiche : pep_class (lettre), pep_level (1 a 4), pep_candidate, source + extracted_at + sha256 du HTML brut. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="164-register-int-pep-esm" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_esm'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP institutions - MES (Mecanisme europeen de stabilite)"/>
+            <column name="description" value="Conseil des gouverneurs (ministres des Finances, Level 1), conseil d'administration et college des commissaires aux comptes, d'apres esm.europa.eu"/>
+            <column name="dataset_name" value="int_pep_esm"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.esm.europa.eu/about-us/governance"/>
+            <column name="plugin_id" value="int-pep-esm"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.esm.europa.eu/about-us/governance\",\"organ\":\"Governance\",\"class\":\"H / D\",\"level\":1,\"hub\":true},{\"url\":\"https://www.esm.europa.eu/about-us/governance#boardofgovernors\",\"organ\":\"Board of Governors\",\"class\":\"H / D\",\"level\":1},{\"url\":\"https://www.esm.europa.eu/about-us/governance#boardofdirectors\",\"organ\":\"Board of Directors\",\"class\":\"H / D\",\"level\":2},{\"url\":\"https://www.esm.europa.eu/about-us/governance#boardofauditors\",\"organ\":\"Board of Auditors\",\"class\":\"H / D\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) European Stability Mechanism : reutilisation avec citation de la source"/>
+            <column name="attribution" value="European Stability Mechanism (ESM)"/>
+            <column name="notes" value="Referentiel 11 entites v2, lot A : 4 liens de la spec. Notes de fiche : pep_class (lettre), pep_level (1 a 4), pep_candidate, source + extracted_at + sha256 du HTML brut. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="164-register-int-pep-esma" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_esma'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP institutions - ESMA (Autorite europeenne des marches financiers)"/>
+            <column name="description" value="Presidence, conseil d'administration, direction, comites CCP, chambre de recours ; comites permanents et SMSG en Level 3 (pep_candidate), d'apres esma.europa.eu"/>
+            <column name="dataset_name" value="int_pep_esma"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.esma.europa.eu/about-esma/governance-structure"/>
+            <column name="plugin_id" value="int-pep-esma"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.esma.europa.eu/about-esma/governance-structure\",\"organ\":\"Governance structure\",\"class\":\"D / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.esma.europa.eu/about-esma/governance-structure/ccp-supervisory-committee\",\"organ\":\"CCP Supervisory Committee\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.esma.europa.eu/about-esma/governance-structure/management-board\",\"organ\":\"Management Board\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.esma.europa.eu/about-esma/governance-structure/senior-management\",\"organ\":\"Senior Management\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.esma.europa.eu/about-esma/governance-structure/ccp-resolution-committee\",\"organ\":\"CCP Resolution Committee\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.esma.europa.eu/about-esma/governance-structure/board-appeal\",\"organ\":\"Board of Appeal of the ESAs\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.esma.europa.eu/about-esma/governance-structure/standing-committees\",\"organ\":\"Standing Committees\",\"class\":\"D / H\",\"level\":3,\"candidate\":true},{\"url\":\"https://www.esma.europa.eu/about-esma/governance-structure/joint-monitoring-mechanism\",\"organ\":\"Joint Monitoring Mechanism\",\"class\":\"D / H\",\"level\":3,\"hub\":true},{\"url\":\"https://www.esma.europa.eu/smsg\",\"organ\":\"Securities and Markets Stakeholder Group\",\"class\":\"D / H\",\"level\":3,\"candidate\":true},{\"url\":\"https://www.esma.europa.eu/about-esma/governance-structure/ethics-and-conflict-interests\",\"organ\":\"Ethics and conflicts of interest\",\"class\":\"D / H\",\"level\":3,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) ESMA : reutilisation avec citation de la source"/>
+            <column name="attribution" value="European Securities and Markets Authority (ESMA)"/>
+            <column name="notes" value="Referentiel 11 entites v2, lot A : 10 liens de la spec. Notes de fiche : pep_class (lettre), pep_level (1 a 4), pep_candidate, source + extracted_at + sha256 du HTML brut. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="164-register-int-pep-eiopa" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_eiopa'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP institutions - EIOPA (Autorite europeenne des assurances et des pensions)"/>
+            <column name="description" value="Conseil des autorites de surveillance, conseil d'administration et organisation interne, d'apres eiopa.europa.eu"/>
+            <column name="dataset_name" value="int_pep_eiopa"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.eiopa.europa.eu/about/governance-structure/board-supervisors_en"/>
+            <column name="plugin_id" value="int-pep-eiopa"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.eiopa.europa.eu/about/governance-structure/board-supervisors_en\",\"organ\":\"Board of Supervisors\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.eiopa.europa.eu/about/governance-structure/management-board_en\",\"organ\":\"Management Board\",\"class\":\"D / H\",\"level\":2},{\"url\":\"https://www.eiopa.europa.eu/about/governance-structure/joint-board-appeal_en\",\"organ\":\"Joint Board of Appeal of the ESAs\",\"class\":\"D / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.eiopa.europa.eu/about/governance-structure/joint-committee_en#\",\"organ\":\"Joint Committee of the ESAs\",\"class\":\"D / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.eiopa.europa.eu/about/governance-structure/internal-organisation_en\",\"organ\":\"Internal organisation\",\"class\":\"D / H\",\"level\":3},{\"url\":\"https://www.eiopa.europa.eu/about/governance-structure/working-groups_en\",\"organ\":\"Working groups\",\"class\":\"D / H\",\"level\":3,\"candidate\":true,\"hub\":true},{\"url\":\"https://www.eiopa.europa.eu/about/governance-structure/working-stakeholders_en\",\"organ\":\"Stakeholder groups\",\"class\":\"D / H\",\"level\":3,\"candidate\":true,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Union europeenne, decision 2011/833/UE : reutilisation avec citation de la source"/>
+            <column name="attribution" value="European Insurance and Occupational Pensions Authority (EIOPA)"/>
+            <column name="notes" value="Referentiel 11 entites v2, lot A : 7 liens de la spec. Notes de fiche : pep_class (lettre), pep_level (1 a 4), pep_candidate, source + extracted_at + sha256 du HTML brut. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

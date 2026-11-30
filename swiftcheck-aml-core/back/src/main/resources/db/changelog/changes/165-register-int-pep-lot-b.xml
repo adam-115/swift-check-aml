@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Referentiel « 11 entites » v2, lot B : BEI et Cour des comptes europeenne, un parser autonome par site (int-pep-*),
+      tous les membres des organes, toutes nationalites. Parametre « pages » : tableau JSON des liens de la spec,
+      gardes a l'identique (ancre comprise), avec pour chacun l'organe, la Classe PEP (lettre), le Level (1 a 4),
+      « candidate » (pep_candidate : groupes consultatifs) et « hub » (page suivie sans liste de personnes),
+      « render » (page ecrite par JavaScript, lue par le service navigateur STEALTH_SIDECAR_URL).
+      BEI : les 3 URL a double domaine de la spec repondent 404 et sont notees SOURCE_BROKEN a chaque execution.
+      Une page en erreur 4xx/5xx ou sans personne est notee SOURCE_BROKEN sans arreter les autres ; si aucune
+      personne n'est lue, l'execution echoue et la publication precedente est gardee.
+      Pas de lien pep_function_parser : aucune categorie PEP « institution de l'UE » sans pays n'existe.
+    -->
+
+    <changeSet id="165-register-int-pep-eib" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_eib'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP institutions - BEI (Banque europeenne d investissement)"/>
+            <column name="description" value="Conseil des gouverneurs (ministres des Finances des 27, Level 1), comite de direction et comite de verification (Level 2), directeurs generaux, directeurs et mediateur (Level 3), d apres eib.org"/>
+            <column name="dataset_name" value="int_pep_eib"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.eib.org/fr/about/governance-and-structure/index"/>
+            <column name="plugin_id" value="int-pep-eib"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.eib.org/fr/about/governance-and-structure/statutory-bodies/board-governors/index?sortColumn=startDate&sortDir=desc&pageNumber=0&itemPerPage=6&pageable=true&la=FR&deLa=FR&tags=board-of-governors&orTags=true\",\"organ\":\"Board of Governors\",\"class\":\"H / D\",\"level\":1},{\"url\":\"https://www.eib.org/fr/about/governance-and-structure/statutory-bodies/management-committee/index\",\"organ\":\"Management Committee\",\"class\":\"H / D\",\"level\":2},{\"url\":\"https://www.eib.org/fr/about/governance-and-structure/index\",\"organ\":\"Governance and structure\",\"class\":\"H / D\",\"level\":2,\"hub\":true},{\"url\":\"https://www.eib.org/fr/about/governance-and-structure/statutory-bodies/audit-committee/index\",\"organ\":\"Audit Committee\",\"class\":\"H / D\",\"level\":2},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/sg\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/ju\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/gis\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/hr\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/ops\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/glo\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/pmm\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/fi\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/pj\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/egrc\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/oefa\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/fc\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/ia\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/about/governance-and-structure/organisation/office-of-the-ombudsperson\",\"organ\":\"\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/fr/about/compliance/index\",\"organ\":\"Compliance\",\"class\":\"H / D\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eib.org/fr/about/governance-and-structure/control-evaluation/credit-risk\",\"organ\":\"Credit risk\",\"class\":\"H / D\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eib.org/about/governance-and-structure/control-evaluation/external-auditors\",\"organ\":\"External auditors\",\"class\":\"H / D\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eib.org/fr/about/governance-and-structure/control-evaluation/www.eib.org/about/governance-and-structure/control-evaluation/financial-control\",\"organ\":\"Financial control\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/fr/about/governance-and-structure/control-evaluation/www.eib.org/about/governance-and-structure/control-evaluation/internal-audit\",\"organ\":\"Internal audit\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/fr/about/governance-and-structure/control-evaluation/www.eib.org/about/governance-and-structure/control-evaluation/internal-control\",\"organ\":\"Internal control\",\"class\":\"H / D\",\"level\":3},{\"url\":\"https://www.eib.org/fr/about/accountability/evaluation/index\",\"organ\":\"Evaluation\",\"class\":\"H / D\",\"level\":3,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) European Investment Bank : reutilisation avec citation de la source"/>
+            <column name="attribution" value="European Investment Bank (EIB)"/>
+            <column name="notes" value="Referentiel 11 entites v2, lot B : 25 liens de la spec. Notes de fiche : pep_class (lettre), pep_level (1 a 4), pep_candidate, source + extracted_at + sha256 du HTML brut. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="165-register-int-pep-eca" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_eca'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP institutions - Cour des comptes europeenne"/>
+            <column name="description" value="President et membres de la Cour (Level 2), doyens et membres des chambres I a V, presidents de comite et secretaire general (Level 3), d apres eca.europa.eu (liste des membres rendue par le service navigateur) et COMPOSITION_EN.pdf"/>
+            <column name="dataset_name" value="int_pep_eca"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.eca.europa.eu/en/organisation-members"/>
+            <column name="plugin_id" value="int-pep-eca"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.eca.europa.eu/en/governance\",\"organ\":\"Governance\",\"class\":\"C / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/ContentPagesDocuments/Organisation/COMPOSITION_EN.pdf\",\"organ\":\"\",\"class\":\"C / H\",\"level\":2},{\"url\":\"https://www.eca.europa.eu/en/organisation\",\"organ\":\"Organisation\",\"class\":\"C / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#presidency\",\"organ\":\"Presidency\",\"class\":\"C / H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation-members\",\"organ\":\"\",\"class\":\"C / H\",\"level\":2,\"render\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#\",\"organ\":\"Organisation\",\"class\":\"C / H\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#chamber1\",\"organ\":\"Chamber I\",\"class\":\"C / H\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#chamber2\",\"organ\":\"Chamber II\",\"class\":\"C / H\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#chamber3\",\"organ\":\"Chamber III\",\"class\":\"C / H\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#chamber4\",\"organ\":\"Chamber IV\",\"class\":\"C / H\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#chamber5\",\"organ\":\"Chamber V\",\"class\":\"C / H\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#audit-quality-control-committee\",\"organ\":\"Audit Quality Control Committee\",\"class\":\"C / H\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#administrative-committee\",\"organ\":\"Administrative Committee\",\"class\":\"C / H\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#ethic-committee\",\"organ\":\"Ethics Committee\",\"class\":\"C / H\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#internal-audit-committee\",\"organ\":\"Internal Audit Committee\",\"class\":\"C / H\",\"level\":3,\"hub\":true},{\"url\":\"https://www.eca.europa.eu/en/organisation#secretariat-general\",\"organ\":\"Secretariat-General\",\"class\":\"C / H\",\"level\":3,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Union europeenne, decision 2011/833/UE : reutilisation avec citation de la source"/>
+            <column name="attribution" value="European Court of Auditors (ECA)"/>
+            <column name="notes" value="Referentiel 11 entites v2, lot B : 16 liens de la spec. Notes de fiche : pep_class (lettre), pep_level (1 a 4), pep_candidate, source + extracted_at + sha256 du HTML brut. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

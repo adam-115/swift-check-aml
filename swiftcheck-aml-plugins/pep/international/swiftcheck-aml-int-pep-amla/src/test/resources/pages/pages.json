@@ -1,0 +1,34 @@
+[
+ {
+  "url": "https://www.amla.europa.eu/about-amla/governance_en",
+  "organ": "",
+  "class": "D / H",
+  "level": 2
+ },
+ {
+  "url": "https://www.amla.europa.eu/about-amla/governance/general-board_en",
+  "organ": "General Board",
+  "class": "D / H",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.amla.europa.eu/about-amla/governance/general-board/general-board-supervisory-composition_en",
+  "organ": "General Board (supervisory composition)",
+  "class": "D / H",
+  "level": 2
+ },
+ {
+  "url": "https://www.amla.europa.eu/about-amla/governance/general-board/general-board-fiu-composition_en",
+  "organ": "General Board (FIU composition)",
+  "class": "D / H",
+  "level": 2
+ },
+ {
+  "url": "https://www.amla.europa.eu/about-amla/governance/general-board/general-board-meetings_en",
+  "organ": "General Board meetings",
+  "class": "D / H",
+  "level": 2,
+  "hub": true
+ }
+]

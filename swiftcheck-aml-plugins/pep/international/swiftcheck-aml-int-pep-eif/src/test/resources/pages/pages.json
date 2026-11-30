@@ -1,0 +1,26 @@
+[
+ {
+  "url": "https://www.eif.org/about-us/our-governance/board-of-directors",
+  "organ": "Board of Directors",
+  "class": "H / D",
+  "level": 2
+ },
+ {
+  "url": "https://www.eif.org/about-us/leadership-and-people",
+  "organ": "Management",
+  "class": "H / D",
+  "level": 2
+ },
+ {
+  "url": "https://www.eif.org/about-us/our-governance/audit-board",
+  "organ": "Audit Board",
+  "class": "H / D",
+  "level": 2
+ },
+ {
+  "url": "https://www.eif.org/about-us/our-governance/ethics-and-compliance-committee",
+  "organ": "Ethics and Compliance Committee",
+  "class": "H / D",
+  "level": 2
+ }
+]

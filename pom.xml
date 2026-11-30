@@ -106,6 +106,17 @@
         <module>swiftcheck-aml-plugins/pep/belgium/swiftcheck-aml-be-pep-associated-entities</module>
         <!-- PEP Allemagne : tous les plugins du dossier (agrégateur pep/germany/pom.xml) -->
         <module>swiftcheck-aml-plugins/pep/germany</module>
+        <!-- PEP institutions internationales et européennes : un plugin autonome par site (référentiel 11 entités) -->
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ecb</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-amla</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-eba</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-eif</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-esm</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-esma</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-eiopa</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-eib</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-eca</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-nato</module>
         <module>swiftcheck-aml-plugins/pep/portugal/swiftcheck-aml-pt-pep-europarl</module>
         <module>swiftcheck-aml-plugins/pep/portugal/swiftcheck-aml-pt-pep-parliament</module>
         <module>swiftcheck-aml-plugins/pep/portugal/swiftcheck-aml-pt-pep-government</module>

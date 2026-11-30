@@ -1,0 +1,27 @@
+[
+ {
+  "url": "https://www.esm.europa.eu/about-us/governance",
+  "organ": "Governance",
+  "class": "H / D",
+  "level": 1,
+  "hub": true
+ },
+ {
+  "url": "https://www.esm.europa.eu/about-us/governance#boardofgovernors",
+  "organ": "Board of Governors",
+  "class": "H / D",
+  "level": 1
+ },
+ {
+  "url": "https://www.esm.europa.eu/about-us/governance#boardofdirectors",
+  "organ": "Board of Directors",
+  "class": "H / D",
+  "level": 2
+ },
+ {
+  "url": "https://www.esm.europa.eu/about-us/governance#boardofauditors",
+  "organ": "Board of Auditors",
+  "class": "H / D",
+  "level": 2
+ }
+]

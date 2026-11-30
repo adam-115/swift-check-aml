@@ -1,0 +1,69 @@
+[
+ {
+  "url": "https://www.ecb.europa.eu/ecb/decisions/eb/html/index.fr.html",
+  "organ": "Executive Board",
+  "class": "D",
+  "level": 1
+ },
+ {
+  "url": "https://www.ecb.europa.eu/ecb/decisions/govc/html/index.fr.html",
+  "organ": "Governing Council",
+  "class": "D",
+  "level": 1
+ },
+ {
+  "url": "https://www.ecb.europa.eu/ecb/decisions/genc/html/index.fr.html",
+  "organ": "General Council",
+  "class": "D",
+  "level": 2
+ },
+ {
+  "url": "https://www.ecb.europa.eu/ecb/decisions/ssm/html/index.fr.html",
+  "organ": "Supervisory Board (SSM)",
+  "class": "D",
+  "level": 2
+ },
+ {
+  "url": "https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvbuch.fr.html",
+  "organ": "Supervisory Board (SSM)",
+  "class": "D",
+  "level": 2
+ },
+ {
+  "url": "https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvelderson.fr.html",
+  "organ": "Supervisory Board (SSM)",
+  "class": "D",
+  "level": 2
+ },
+ {
+  "url": "https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvdonnery.fr.html",
+  "organ": "Supervisory Board (SSM)",
+  "class": "D",
+  "level": 2
+ },
+ {
+  "url": "https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvmachado.fr.html",
+  "organ": "Supervisory Board (SSM)",
+  "class": "D",
+  "level": 2
+ },
+ {
+  "url": "https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvmontagner.fr.html",
+  "organ": "Supervisory Board (SSM)",
+  "class": "D",
+  "level": 2
+ },
+ {
+  "url": "https://www.bankingsupervision.europa.eu/about/organisation/leadership/supervisoryboard/html/cvtuominen.fr.html",
+  "organ": "Supervisory Board (SSM)",
+  "class": "D",
+  "level": 2
+ },
+ {
+  "url": "https://www.ecb.europa.eu/ecb/decisions/html/index.fr.html",
+  "organ": "Decision-making bodies",
+  "class": "D",
+  "level": 2,
+  "hub": true
+ }
+]

@@ -1,0 +1,157 @@
+[
+ {
+  "url": "https://www.eib.org/fr/about/governance-and-structure/statutory-bodies/board-governors/index?sortColumn=startDate&sortDir=desc&pageNumber=0&itemPerPage=6&pageable=true&la=FR&deLa=FR&tags=board-of-governors&orTags=true",
+  "organ": "Board of Governors",
+  "class": "H / D",
+  "level": 1
+ },
+ {
+  "url": "https://www.eib.org/fr/about/governance-and-structure/statutory-bodies/management-committee/index",
+  "organ": "Management Committee",
+  "class": "H / D",
+  "level": 2
+ },
+ {
+  "url": "https://www.eib.org/fr/about/governance-and-structure/index",
+  "organ": "Governance and structure",
+  "class": "H / D",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.eib.org/fr/about/governance-and-structure/statutory-bodies/audit-committee/index",
+  "organ": "Audit Committee",
+  "class": "H / D",
+  "level": 2
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/sg",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/ju",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/gis",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/hr",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/ops",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/glo",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/pmm",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/fi",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/pj",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/egrc",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/oefa",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/fc",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/ia",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/organisation/office-of-the-ombudsperson",
+  "organ": "",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/fr/about/compliance/index",
+  "organ": "Compliance",
+  "class": "H / D",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eib.org/fr/about/governance-and-structure/control-evaluation/credit-risk",
+  "organ": "Credit risk",
+  "class": "H / D",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eib.org/about/governance-and-structure/control-evaluation/external-auditors",
+  "organ": "External auditors",
+  "class": "H / D",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eib.org/fr/about/governance-and-structure/control-evaluation/www.eib.org/about/governance-and-structure/control-evaluation/financial-control",
+  "organ": "Financial control",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/fr/about/governance-and-structure/control-evaluation/www.eib.org/about/governance-and-structure/control-evaluation/internal-audit",
+  "organ": "Internal audit",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/fr/about/governance-and-structure/control-evaluation/www.eib.org/about/governance-and-structure/control-evaluation/internal-control",
+  "organ": "Internal control",
+  "class": "H / D",
+  "level": 3
+ },
+ {
+  "url": "https://www.eib.org/fr/about/accountability/evaluation/index",
+  "organ": "Evaluation",
+  "class": "H / D",
+  "level": 3,
+  "hub": true
+ }
+]

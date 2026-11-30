@@ -30,5 +30,8 @@
     <include file="db/changelog/changes/161-de-pep-defence-vita-urls.xml"/>
     <include file="db/changelog/changes/162-de-pep-lobbyregister-pep-correlation.xml"/>
     <include file="db/changelog/changes/163-client-applications.xml"/>
+    <include file="db/changelog/changes/164-register-int-pep-lot-a.xml"/>
+    <include file="db/changelog/changes/165-register-int-pep-lot-b.xml"/>
+    <include file="db/changelog/changes/166-register-int-pep-nato.xml"/>
 
 </databaseChangeLog>

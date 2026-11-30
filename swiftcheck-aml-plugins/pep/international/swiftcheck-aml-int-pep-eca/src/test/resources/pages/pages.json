@@ -1,0 +1,113 @@
+[
+ {
+  "url": "https://www.eca.europa.eu/en/governance",
+  "organ": "Governance",
+  "class": "C / H",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/ContentPagesDocuments/Organisation/COMPOSITION_EN.pdf",
+  "organ": "",
+  "class": "C / H",
+  "level": 2
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation",
+  "organ": "Organisation",
+  "class": "C / H",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#presidency",
+  "organ": "Presidency",
+  "class": "C / H",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation-members",
+  "organ": "",
+  "class": "C / H",
+  "level": 2,
+  "render": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#",
+  "organ": "Organisation",
+  "class": "C / H",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#chamber1",
+  "organ": "Chamber I",
+  "class": "C / H",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#chamber2",
+  "organ": "Chamber II",
+  "class": "C / H",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#chamber3",
+  "organ": "Chamber III",
+  "class": "C / H",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#chamber4",
+  "organ": "Chamber IV",
+  "class": "C / H",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#chamber5",
+  "organ": "Chamber V",
+  "class": "C / H",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#audit-quality-control-committee",
+  "organ": "Audit Quality Control Committee",
+  "class": "C / H",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#administrative-committee",
+  "organ": "Administrative Committee",
+  "class": "C / H",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#ethic-committee",
+  "organ": "Ethics Committee",
+  "class": "C / H",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#internal-audit-committee",
+  "organ": "Internal Audit Committee",
+  "class": "C / H",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.eca.europa.eu/en/organisation#secretariat-general",
+  "organ": "Secretariat-General",
+  "class": "C / H",
+  "level": 3,
+  "hub": true
+ }
+]

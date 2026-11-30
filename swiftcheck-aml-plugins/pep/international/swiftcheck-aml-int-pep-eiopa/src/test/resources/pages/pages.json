@@ -1,0 +1,50 @@
+[
+ {
+  "url": "https://www.eiopa.europa.eu/about/governance-structure/board-supervisors_en",
+  "organ": "Board of Supervisors",
+  "class": "D / H",
+  "level": 2
+ },
+ {
+  "url": "https://www.eiopa.europa.eu/about/governance-structure/management-board_en",
+  "organ": "Management Board",
+  "class": "D / H",
+  "level": 2
+ },
+ {
+  "url": "https://www.eiopa.europa.eu/about/governance-structure/joint-board-appeal_en",
+  "organ": "Joint Board of Appeal of the ESAs",
+  "class": "D / H",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.eiopa.europa.eu/about/governance-structure/joint-committee_en#",
+  "organ": "Joint Committee of the ESAs",
+  "class": "D / H",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.eiopa.europa.eu/about/governance-structure/internal-organisation_en",
+  "organ": "Internal organisation",
+  "class": "D / H",
+  "level": 3
+ },
+ {
+  "url": "https://www.eiopa.europa.eu/about/governance-structure/working-groups_en",
+  "organ": "Working groups",
+  "class": "D / H",
+  "level": 3,
+  "candidate": true,
+  "hub": true
+ },
+ {
+  "url": "https://www.eiopa.europa.eu/about/governance-structure/working-stakeholders_en",
+  "organ": "Stakeholder groups",
+  "class": "D / H",
+  "level": 3,
+  "candidate": true,
+  "hub": true
+ }
+]

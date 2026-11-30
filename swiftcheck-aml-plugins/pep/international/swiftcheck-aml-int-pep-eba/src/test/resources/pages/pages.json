@@ -1,0 +1,63 @@
+[
+ {
+  "url": "https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making",
+  "organ": "Governance structure",
+  "class": "D / H",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/board-supervisors",
+  "organ": "Board of Supervisors",
+  "class": "D / H",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/board-supervisors/members-and-observers",
+  "organ": "Board of Supervisors",
+  "class": "D / H",
+  "level": 2
+ },
+ {
+  "url": "https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/joint-committee",
+  "organ": "Joint Committee of the ESAs",
+  "class": "D / H",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/joint-board-appeal",
+  "organ": "Joint Board of Appeal of the ESAs",
+  "class": "D / H",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.eba.europa.eu/about-us/organisation-and-governance",
+  "organ": "Organisation and governance",
+  "class": "D / H",
+  "level": 2,
+  "hub": true
+ },
+ {
+  "url": "https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/management-board/members",
+  "organ": "Management Board",
+  "class": "D / H",
+  "level": 2
+ },
+ {
+  "url": "https://www.eba.europa.eu/about-us/organisation-and-governance/governance-structure-and-decision-making/banking-stakeholder-group/members",
+  "organ": "Banking Stakeholder Group",
+  "class": "D / H",
+  "level": 3,
+  "candidate": true
+ },
+ {
+  "url": "https://www.eba.europa.eu/about-us/organisation-and-governance/internal-organisation",
+  "organ": "Internal organisation",
+  "class": "D / H",
+  "level": 3,
+  "hub": true
+ }
+]
