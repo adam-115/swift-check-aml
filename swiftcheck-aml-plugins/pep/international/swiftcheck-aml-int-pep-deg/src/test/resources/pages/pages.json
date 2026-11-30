@@ -1,0 +1,21 @@
+[
+ {
+  "url": "https://www.deginvest.de/%C3%9Cber-uns/Our-organisation/Gesch%C3%A4ftsf%C3%BChrung/",
+  "organ": "Management Board (Geschäftsführung)",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.deginvest.de/%C3%9Cber-uns/Our-organisation/Aufsichtsrat/",
+  "organ": "Supervisory Board (Aufsichtsrat)",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.deginvest.de/%C3%9Cber-uns/Our-organisation/",
+  "organ": "Organisation",
+  "class": "E",
+  "level": 3,
+  "hub": true
+ }
+]

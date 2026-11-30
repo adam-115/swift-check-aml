@@ -1,0 +1,15 @@
+[
+ {
+  "url": "https://www.bayernlb.com/internet/en/blb/resp/meta_6/about_us/who_we_are/gremien_1/aufsichtsrat_5/aufsichtsrat_1.jsp",
+  "organ": "Supervisory Board (Aufsichtsrat)",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.bayernlb.com/internet/en/blb/resp/meta_6/about_us/who_we_are/gremien_1/vorstand_7/vorstand_3.jsp",
+  "organ": "Board of Management (Vorstand)",
+  "class": "E",
+  "level": 2,
+  "render": true
+ }
+]

@@ -117,6 +117,32 @@
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-eib</module>
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-eca</module>
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-nato</module>
+        <!-- Banques publiques allemandes (référentiel 11 entités, Story 2) : un plugin par établissement -->
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-kfw</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ipex</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-deg</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-rentenbank</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-lbbw</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-berlinhyp</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-lbank</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-lfa</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-saarlb</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-nordlb</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-helaba</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-alvg</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-bayernlb</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-bab</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-deka</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ibsh</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ibb</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ifbhh</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ilb</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-isb</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-intbund</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ibsa</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-sab</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-sikb</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-wibank</module>
         <module>swiftcheck-aml-plugins/pep/portugal/swiftcheck-aml-pt-pep-europarl</module>
         <module>swiftcheck-aml-plugins/pep/portugal/swiftcheck-aml-pt-pep-parliament</module>
         <module>swiftcheck-aml-plugins/pep/portugal/swiftcheck-aml-pt-pep-government</module>

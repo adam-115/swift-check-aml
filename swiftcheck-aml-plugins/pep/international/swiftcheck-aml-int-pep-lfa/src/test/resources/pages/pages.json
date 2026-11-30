@@ -1,0 +1,21 @@
+[
+ {
+  "url": "https://www.lfa.de/website/en/lfa/Management/vorstand/index.php",
+  "organ": "Board of Management (Vorstand)",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.lfa.de/website/en/lfa/Management/verwaltungsrat/index.php",
+  "organ": "Board of Directors (Verwaltungsrat)",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.lfa.org/das-sind-wir/wer-wir-sind/unsere-gremien-leitungen/",
+  "organ": "Gremien und Leitungen (lfa.org : autre organisation, non lue)",
+  "class": "E",
+  "level": 3,
+  "hub": true
+ }
+]

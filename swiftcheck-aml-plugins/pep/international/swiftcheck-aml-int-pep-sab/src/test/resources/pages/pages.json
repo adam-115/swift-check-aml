@@ -1,0 +1,21 @@
+[
+ {
+  "url": "https://sab.sachsen.de/vorstand-der-sab",
+  "organ": "Vorstand",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.sab.sachsen.de/gremien",
+  "organ": "Gremien",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.sab.sachsen.de/de/ihr-beraterteam",
+  "organ": "Beraterteam (conseillers, non lus)",
+  "class": "E",
+  "level": 3,
+  "hub": true
+ }
+]

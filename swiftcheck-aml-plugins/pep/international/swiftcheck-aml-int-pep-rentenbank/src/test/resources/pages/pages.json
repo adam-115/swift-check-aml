@@ -1,0 +1,27 @@
+[
+ {
+  "url": "https://www.rentenbank.de/en/about-us/rentenbank/management-board/",
+  "organ": "Management Board",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.rentenbank.de/en/about-us/rentenbank/supervisory-board/",
+  "organ": "Supervisory Board",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.rentenbank.de/en/about-us/rentenbank/general-meeting/",
+  "organ": "General Meeting",
+  "class": "E",
+  "level": 3
+ },
+ {
+  "url": "https://www.rentenbank.de/en/about-us/rentenbank/history/",
+  "organ": "History",
+  "class": "HORS-PEP",
+  "level": 4,
+  "hub": true
+ }
+]

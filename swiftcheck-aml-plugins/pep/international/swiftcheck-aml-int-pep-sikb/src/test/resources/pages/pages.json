@@ -1,0 +1,16 @@
+[
+ {
+  "url": "https://www.sikb.de/organe-der-bank",
+  "organ": "Organe der Bank",
+  "class": "E",
+  "level": 2,
+  "render": true
+ },
+ {
+  "url": "https://www.sikb.de/geschaeftsberichte",
+  "organ": "Geschäftsberichte",
+  "class": "E",
+  "level": 3,
+  "hub": true
+ }
+]

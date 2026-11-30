@@ -33,5 +33,6 @@
     <include file="db/changelog/changes/164-register-int-pep-lot-a.xml"/>
     <include file="db/changelog/changes/165-register-int-pep-lot-b.xml"/>
     <include file="db/changelog/changes/166-register-int-pep-nato.xml"/>
+    <include file="db/changelog/changes/167-register-int-pep-banks.xml"/>
 
 </databaseChangeLog>

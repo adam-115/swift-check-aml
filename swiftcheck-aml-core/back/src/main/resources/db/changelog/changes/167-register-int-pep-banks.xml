@@ -1,0 +1,616 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Referentiel « 11 entites » v2, Story 2 « Banques publiques allemandes » (lot D) : un plugin autonome par
+      etablissement (int-pep-*), membres des organes (Vorstand, Aufsichtsrat, Verwaltungsrat) en Classe E Level 2,
+      pages d'organisation en Level 3. Parametre « pages » : liens de la spec a l'identique, avec organe, Classe, Level,
+      « hub » (page suivie sans extraction), « render » (page ecrite en JavaScript, service navigateur
+      STEALTH_SIDECAR_URL) et « candidate » (pep_candidate).
+      Non inclus : Deutsche Bundesbank (deja lue par de_pep_bundesbank) ; LFI Mecklenburg-Vorpommern et Thueringer
+      Aufbaubank (sites injoignables depuis le poste de developpement le 30/11/2026 : a reprendre depuis le serveur).
+    -->
+
+    <changeSet id="167-register-int-pep-kfw" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_kfw'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - KfW"/>
+            <column name="description" value="Verwaltungsrat et Vorstand de la KfW"/>
+            <column name="dataset_name" value="int_pep_kfw"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.kfw.de/About-KfW/"/>
+            <column name="plugin_id" value="int-pep-kfw"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.kfw.de/About-KfW/Arbeitsweise-und-Unternehmensf%C3%BChrung/Verwaltungsrat-und-seine-Aussch%C3%BCsse/\",\"organ\":\"Board of Supervisory Directors (Verwaltungsrat)\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.kfw.de/About-KfW/Arbeitsweise-und-Unternehmensf%C3%BChrung/Vorstand/\",\"organ\":\"Executive Board (Vorstand)\",\"class\":\"E\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="KfW"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-ipex" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ipex'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - KfW IPEX-Bank"/>
+            <column name="description" value="Geschaeftsfuehrung et Aufsichtsrat de la KfW IPEX-Bank"/>
+            <column name="dataset_name" value="int_pep_ipex"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.kfw-ipex-bank.de/About-us/Organisation/"/>
+            <column name="plugin_id" value="int-pep-ipex"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.kfw-ipex-bank.de/About-us/Organisation/Management-and-bodies/\",\"organ\":\"Management and bodies\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.kfw-ipex-bank.de/About-us/Organisation/\",\"organ\":\"Organisation\",\"class\":\"E\",\"level\":3,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="KfW IPEX-Bank GmbH"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-deg" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_deg'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - DEG"/>
+            <column name="description" value="Geschaeftsfuehrung et Aufsichtsrat de la DEG (filiale KfW)"/>
+            <column name="dataset_name" value="int_pep_deg"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.deginvest.de/"/>
+            <column name="plugin_id" value="int-pep-deg"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.deginvest.de/%C3%9Cber-uns/Our-organisation/Gesch%C3%A4ftsf%C3%BChrung/\",\"organ\":\"Management Board (Geschäftsführung)\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.deginvest.de/%C3%9Cber-uns/Our-organisation/Aufsichtsrat/\",\"organ\":\"Supervisory Board (Aufsichtsrat)\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.deginvest.de/%C3%9Cber-uns/Our-organisation/\",\"organ\":\"Organisation\",\"class\":\"E\",\"level\":3,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="DEG mbH"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-rentenbank" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_rentenbank'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - Landwirtschaftliche Rentenbank"/>
+            <column name="description" value="Vorstand, Aufsichtsrat et Anstaltsversammlung (Level 3)"/>
+            <column name="dataset_name" value="int_pep_rentenbank"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.rentenbank.de/en/about-us/rentenbank/"/>
+            <column name="plugin_id" value="int-pep-rentenbank"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.rentenbank.de/en/about-us/rentenbank/management-board/\",\"organ\":\"Management Board\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.rentenbank.de/en/about-us/rentenbank/supervisory-board/\",\"organ\":\"Supervisory Board\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.rentenbank.de/en/about-us/rentenbank/general-meeting/\",\"organ\":\"General Meeting\",\"class\":\"E\",\"level\":3},{\"url\":\"https://www.rentenbank.de/en/about-us/rentenbank/history/\",\"organ\":\"History\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Landwirtschaftliche Rentenbank"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-lbbw" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_lbbw'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - LBBW"/>
+            <column name="description" value="Vorstand et Aufsichtsrat de la Landesbank Baden-Wuerttemberg"/>
+            <column name="dataset_name" value="int_pep_lbbw"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.lbbw.de/"/>
+            <column name="plugin_id" value="int-pep-lbbw"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.lbbw.de/group/lbbw/vorstand/board-of-managing-directors_7v4kzducq_e.html\",\"organ\":\"Board of Managing Directors\",\"class\":\"E\",\"level\":2,\"render\":true},{\"url\":\"https://www.lbbw.de/group/lbbw/aufsichtsrat/supervisory-board_7v4kzduaq_e.html\",\"organ\":\"Supervisory Board\",\"class\":\"E\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Landesbank Baden-Wuerttemberg"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-berlinhyp" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_berlinhyp'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - Berlin Hyp"/>
+            <column name="description" value="Vorstand de la Berlin Hyp (filiale LBBW)"/>
+            <column name="dataset_name" value="int_pep_berlinhyp"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.berlinhyp.de/"/>
+            <column name="plugin_id" value="int-pep-berlinhyp"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.berlinhyp.de/about-us/about-us/our-board-of-management/our-board-of-management_amk39t71tx_e.html\",\"organ\":\"Board of Management\",\"class\":\"E\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Berlin Hyp AG"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-lbank" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_lbank'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - L-Bank"/>
+            <column name="description" value="Vorstand, Verwaltungsrat et representants du personnel de la L-Bank"/>
+            <column name="dataset_name" value="int_pep_lbank"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.l-bank.info/ueber-die-l-bank/organisation"/>
+            <column name="plugin_id" value="int-pep-lbank"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.l-bank.info/en/about-l-bank/organisation\",\"organ\":\"Organisation\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.l-bank.info/ueber-die-l-bank/organisation\",\"organ\":\"Organisation\",\"class\":\"E\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="L-Bank"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-lfa" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_lfa'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - LfA Foerderbank Bayern"/>
+            <column name="description" value="Vorstand et Verwaltungsrat de la LfA (lfa.org : autre organisation, page suivie en hub)"/>
+            <column name="dataset_name" value="int_pep_lfa"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.lfa.de/"/>
+            <column name="plugin_id" value="int-pep-lfa"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.lfa.de/website/en/lfa/Management/vorstand/index.php\",\"organ\":\"Board of Management (Vorstand)\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.lfa.de/website/en/lfa/Management/verwaltungsrat/index.php\",\"organ\":\"Board of Directors (Verwaltungsrat)\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.lfa.org/das-sind-wir/wer-wir-sind/unsere-gremien-leitungen/\",\"organ\":\"Gremien und Leitungen (lfa.org : autre organisation, non lue)\",\"class\":\"E\",\"level\":3,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="LfA Foerderbank Bayern"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-saarlb" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_saarlb'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - SaarLB"/>
+            <column name="description" value="Vorstand de la SaarLB et equipe du Pole franco-allemand (Level 3)"/>
+            <column name="dataset_name" value="int_pep_saarlb"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://saarlb.de/en/about-us/gouvernance-dentreprise/"/>
+            <column name="plugin_id" value="int-pep-saarlb"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://saarlb.de/en/about-us/gouvernance-dentreprise/\",\"organ\":\"Corporate governance\",\"class\":\"E\",\"level\":2},{\"url\":\"https://saarlb.de/en/about-us/pole-franco-allemand/\",\"organ\":\"Pôle franco-allemand\",\"class\":\"E\",\"level\":3},{\"url\":\"https://pole-franco-allemand.de/fr/le-pole/\",\"organ\":\"Pôle franco-allemand\",\"class\":\"E\",\"level\":3},{\"url\":\"https://saarlb.de/en/about-us/participations/\",\"organ\":\"Participations\",\"class\":\"E\",\"level\":3,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Landesbank Saar"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-nordlb" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_nordlb'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - NORD/LB"/>
+            <column name="description" value="Aufsichtsrat et Vorstand de la NORD/LB"/>
+            <column name="dataset_name" value="int_pep_nordlb"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.nordlb.de/die-nordlb/gremien-und-organe"/>
+            <column name="plugin_id" value="int-pep-nordlb"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.nordlb.de/die-nordlb/gremien-und-organe\",\"organ\":\"Gremien und Organe\",\"class\":\"E\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Norddeutsche Landesbank"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-helaba" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_helaba'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - Helaba"/>
+            <column name="description" value="Traegerversammlung, Verwaltungsrat et Vorstand de la Helaba"/>
+            <column name="dataset_name" value="int_pep_helaba"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.helaba.com/en/helaba/executive-bodies"/>
+            <column name="plugin_id" value="int-pep-helaba"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.helaba.com/en/helaba/executive-bodies#the-board-of-owners\",\"organ\":\"Executive bodies\",\"class\":\"E\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Landesbank Hessen-Thueringen"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-alvg" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_alvg'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - ALVG"/>
+            <column name="description" value="Direction de l ALVG (Level 3)"/>
+            <column name="dataset_name" value="int_pep_alvg"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.alvg.de/unternehmen/ueber-uns/"/>
+            <column name="plugin_id" value="int-pep-alvg"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.alvg.de/unternehmen/ueber-uns/\",\"organ\":\"Über uns\",\"class\":\"E\",\"level\":3}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="ALVG"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-bayernlb" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_bayernlb'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - BayernLB"/>
+            <column name="description" value="Aufsichtsrat et Vorstand de la BayernLB"/>
+            <column name="dataset_name" value="int_pep_bayernlb"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.bayernlb.com/"/>
+            <column name="plugin_id" value="int-pep-bayernlb"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.bayernlb.com/internet/en/blb/resp/meta_6/about_us/who_we_are/gremien_1/aufsichtsrat_5/aufsichtsrat_1.jsp\",\"organ\":\"Supervisory Board (Aufsichtsrat)\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.bayernlb.com/internet/en/blb/resp/meta_6/about_us/who_we_are/gremien_1/vorstand_7/vorstand_3.jsp\",\"organ\":\"Board of Management (Vorstand)\",\"class\":\"E\",\"level\":2,\"render\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Bayerische Landesbank"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-bab" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_bab'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - Bremer Aufbau-Bank"/>
+            <column name="description" value="Geschaeftsfuehrung et organes de la BAB"/>
+            <column name="dataset_name" value="int_pep_bab"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.bab-bremen.de/de/page/startseite/organisation"/>
+            <column name="plugin_id" value="int-pep-bab"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.bab-bremen.de/de/page/startseite/organisation\",\"organ\":\"Organisation\",\"class\":\"E\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Bremer Aufbau-Bank GmbH"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-deka" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_deka'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - DekaBank"/>
+            <column name="description" value="Vorstand de la DekaBank d apres l Offenlegungsbericht (pages HTML : noms charges hors page, suivies en hub)"/>
+            <column name="dataset_name" value="int_pep_deka"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.deka.de/deka-group/who-we-are/our-structure/board-of-management"/>
+            <column name="plugin_id" value="int-pep-deka"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.deka.de/site/dekade_deka-gruppe_site/get/documents_E343033940/dekade/medienpool_dekade/deka_gruppe/de/Dokumente/Investor%20Relations/Barriefreie%20PDFs/DekaGruppe_Offenlegungsbericht_2024-12-31_DE.pdf\",\"organ\":\"Offenlegungsbericht\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.deka.de/deka-group/who-we-are/our-structure/board-of-management\",\"organ\":\"Board of Management (noms chargés hors page)\",\"class\":\"E\",\"level\":2,\"hub\":true,\"render\":true},{\"url\":\"https://www.deka.de/deka-group/who-we-are/our-structure/administrative-board\",\"organ\":\"Administrative Board (noms chargés hors page)\",\"class\":\"E\",\"level\":2,\"hub\":true,\"render\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="DekaBank Deutsche Girozentrale"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-ibsh" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ibsh'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - IB.SH"/>
+            <column name="description" value="Vorstand, Verwaltungsrat et organigramme de l IB.SH"/>
+            <column name="dataset_name" value="int_pep_ibsh"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.ib-sh.de/die-ibsh/gremien/"/>
+            <column name="plugin_id" value="int-pep-ibsh"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.ib-sh.de/die-ibsh/gremien/\",\"organ\":\"Gremien\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.ib-sh.de/fileadmin/user_upload/die-ibsh/wer-wir-sind/organigramm_ib.sh.pdf\",\"organ\":\"Organigramm\",\"class\":\"E\",\"level\":3},{\"url\":\"https://www.ib-sh.de/aktuelles/oeffentliche-zustellungen/\",\"organ\":\"Öffentliche Zustellungen\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Investitionsbank Schleswig-Holstein"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-ibb" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ibb'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - IBB"/>
+            <column name="description" value="Organes, organigramme de l IBB et direction de l IBB Business Team"/>
+            <column name="dataset_name" value="int_pep_ibb"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.ibb.de/en/about-us/bodies/bodies.html"/>
+            <column name="plugin_id" value="int-pep-ibb"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.ibb.de/en/about-us/bodies/bodies.html\",\"organ\":\"Bodies\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.ibbgruppe.de/en/about-us/about-us.html\",\"organ\":\"IBB Group\",\"class\":\"E\",\"level\":3,\"hub\":true},{\"url\":\"https://www.ibb.de/media/dokumente/ueber-die-ibb/profil/organe/ibb-organigramm.pdf\",\"organ\":\"Organigramm\",\"class\":\"E\",\"level\":3},{\"url\":\"https://www.ibb-business-team.de/en/company/management/\",\"organ\":\"IBB Business Team – Management\",\"class\":\"E\",\"level\":3}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Investitionsbank Berlin"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-ifbhh" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ifbhh'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - IFB Hamburg"/>
+            <column name="description" value="Vorstand et Verwaltungsrat de l IFB Hamburg"/>
+            <column name="dataset_name" value="int_pep_ifbhh"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.ifbhh.de/die-ifb-hamburg/ueber-uns/unsere-organisation-im-ueberblick"/>
+            <column name="plugin_id" value="int-pep-ifbhh"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.ifbhh.de/die-ifb-hamburg/ueber-uns/unsere-organisation-im-ueberblick\",\"organ\":\"Organisation\",\"class\":\"E\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Hamburgische Investitions- und Foerderbank"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-ilb" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ilb'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - ILB"/>
+            <column name="description" value="Vorstand et Verwaltungsrat de l ILB (pages ecrites en JavaScript, service navigateur)"/>
+            <column name="dataset_name" value="int_pep_ilb"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.ilb.de/de/ueber-die-ilb/organisationsstruktur/organe-und-gremien/"/>
+            <column name="plugin_id" value="int-pep-ilb"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.ilb.de/de/ueber-die-ilb/organisationsstruktur/organe-und-gremien/vorstand/\",\"organ\":\"Vorstand\",\"class\":\"E\",\"level\":2,\"render\":true},{\"url\":\"https://www.ilb.de/de/ueber-die-ilb/organisationsstruktur/organe-und-gremien/verwaltungsrat/\",\"organ\":\"Verwaltungsrat\",\"class\":\"E\",\"level\":2,\"render\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Investitionsbank des Landes Brandenburg"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-isb" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_isb'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - ISB Rheinland-Pfalz"/>
+            <column name="description" value="Verwaltungsrat et organigramme de l ISB (Level 3)"/>
+            <column name="dataset_name" value="int_pep_isb"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://isb.rlp.de/die-isb-1.html"/>
+            <column name="plugin_id" value="int-pep-isb"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://isb.rlp.de/fileadmin/user_upload/Organigramm/Organigramm.pdf\",\"organ\":\"Organigramm\",\"class\":\"E\",\"level\":3},{\"url\":\"https://isb.rlp.de/die-isb-1.html#tab14981-4\",\"organ\":\"Organisation\",\"class\":\"E\",\"level\":3}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Investitions- und Strukturbank Rheinland-Pfalz"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-intbund" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_intbund'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - Internationaler Bund (candidat)"/>
+            <column name="description" value="Organes de l Internationaler Bund, classe E (Cand.) en attente de validation de la detention publique > 50 % (pep_candidate)"/>
+            <column name="dataset_name" value="int_pep_intbund"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.internationaler-bund.de/ueber-uns/organisation"/>
+            <column name="plugin_id" value="int-pep-intbund"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.internationaler-bund.de/ueber-uns/organisation\",\"organ\":\"Organisation\",\"class\":\"E (Cand.)\",\"level\":3,\"candidate\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Internationaler Bund (IB)"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-ibsa" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ibsa'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - Investitionsbank Sachsen-Anhalt"/>
+            <column name="description" value="Vorstand et Verwaltungsrat (liste PDF) de l Investitionsbank Sachsen-Anhalt"/>
+            <column name="dataset_name" value="int_pep_ibsa"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.ib-sachsen-anhalt.de/"/>
+            <column name="plugin_id" value="int-pep-ibsa"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.ib-sachsen-anhalt.de/fileadmin/user_upload/Dokumente/Presse/Mitglieder_des_Verwaltungsrates_der_Investitionsbank_Sachsen-Anhalt.pdf\",\"organ\":\"Verwaltungsrat\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.ib-sachsen-anhalt.de/en/die-investitionsbank/struktur-der-ib/vorstand\",\"organ\":\"Vorstand\",\"class\":\"E\",\"level\":2,\"render\":true},{\"url\":\"https://www.ib-sachsen-anhalt.de/en/die-investitionsbank/struktur-der-ib\",\"organ\":\"Struktur\",\"class\":\"E\",\"level\":3,\"hub\":true,\"render\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Investitionsbank Sachsen-Anhalt"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-sab" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_sab'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - SAB"/>
+            <column name="description" value="Vorstand et Gremien de la Saechsische Aufbaubank (equipe de conseillers suivie en hub)"/>
+            <column name="dataset_name" value="int_pep_sab"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.sab.sachsen.de/gremien"/>
+            <column name="plugin_id" value="int-pep-sab"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://sab.sachsen.de/vorstand-der-sab\",\"organ\":\"Vorstand\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.sab.sachsen.de/gremien\",\"organ\":\"Gremien\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.sab.sachsen.de/de/ihr-beraterteam\",\"organ\":\"Beraterteam (conseillers, non lus)\",\"class\":\"E\",\"level\":3,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Saechsische Aufbaubank"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-sikb" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_sikb'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - SIKB"/>
+            <column name="description" value="Aufsichtsrat et Vorstand de la SIKB (page ecrite en JavaScript, service navigateur)"/>
+            <column name="dataset_name" value="int_pep_sikb"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.sikb.de/organe-der-bank"/>
+            <column name="plugin_id" value="int-pep-sikb"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.sikb.de/organe-der-bank\",\"organ\":\"Organe der Bank\",\"class\":\"E\",\"level\":2,\"render\":true},{\"url\":\"https://www.sikb.de/geschaeftsberichte\",\"organ\":\"Geschäftsberichte\",\"class\":\"E\",\"level\":3,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Saarlaendische Investitionskreditbank"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="167-register-int-pep-wibank" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_wibank'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP banques publiques DE - WIBank"/>
+            <column name="description" value="Geschaeftsleitung (mentions legales) et organes du rapport de gestion 2025 de la WIBank (CV PDF suivis en hub)"/>
+            <column name="dataset_name" value="int_pep_wibank"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.wibank.de/"/>
+            <column name="plugin_id" value="int-pep-wibank"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.wibank.de/bpshort/servlet/wibank-en/imprint-457000\",\"organ\":\"Geschäftsleitung (Impressum)\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.wibank.de/resource/blob/wibank/511298/94b7d10ec8bc8addf4b0ec9d548d7e8b/cv-milde-data.pdf\",\"organ\":\"Geschäftsleitung (CV)\",\"class\":\"E\",\"level\":3,\"hub\":true},{\"url\":\"https://www.wibank.de/resource/blob/wibank/598188/e3c937ab54a0e4bf0bc584f886f89679/cv-mandel-data.pdf\",\"organ\":\"Geschäftsleitung (CV)\",\"class\":\"E\",\"level\":3,\"hub\":true},{\"url\":\"https://www.wibank.de/resource/blob/wibank/693960/0058b8c72b0d6a2e6b277e03abdc5d49/gb-2025-organe-data.pdf\",\"organ\":\"Organe (Geschäftsbericht 2025)\",\"class\":\"E\",\"level\":3}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="24"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de l etablissement : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Wirtschafts- und Infrastrukturbank Hessen"/>
+            <column name="notes" value="Referentiel 11 entites v2, Story 2 banques publiques allemandes. Notes de fiche : pep_class, pep_level, pep_candidate, source + extracted_at + sha256. Une personne qui disparait passe en retention (12 mois, COOLING)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

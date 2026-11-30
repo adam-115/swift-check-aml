@@ -1,0 +1,15 @@
+[
+ {
+  "url": "https://www.kfw-ipex-bank.de/About-us/Organisation/Management-and-bodies/",
+  "organ": "Management and bodies",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.kfw-ipex-bank.de/About-us/Organisation/",
+  "organ": "Organisation",
+  "class": "E",
+  "level": 3,
+  "hub": true
+ }
+]

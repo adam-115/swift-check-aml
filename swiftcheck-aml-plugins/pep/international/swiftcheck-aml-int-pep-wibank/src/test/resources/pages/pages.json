@@ -1,0 +1,28 @@
+[
+ {
+  "url": "https://www.wibank.de/bpshort/servlet/wibank-en/imprint-457000",
+  "organ": "Geschäftsleitung (Impressum)",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.wibank.de/resource/blob/wibank/511298/94b7d10ec8bc8addf4b0ec9d548d7e8b/cv-milde-data.pdf",
+  "organ": "Geschäftsleitung (CV)",
+  "class": "E",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.wibank.de/resource/blob/wibank/598188/e3c937ab54a0e4bf0bc584f886f89679/cv-mandel-data.pdf",
+  "organ": "Geschäftsleitung (CV)",
+  "class": "E",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.wibank.de/resource/blob/wibank/693960/0058b8c72b0d6a2e6b277e03abdc5d49/gb-2025-organe-data.pdf",
+  "organ": "Organe (Geschäftsbericht 2025)",
+  "class": "E",
+  "level": 3
+ }
+]

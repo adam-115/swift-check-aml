@@ -1,0 +1,21 @@
+[
+ {
+  "url": "https://www.ib-sh.de/die-ibsh/gremien/",
+  "organ": "Gremien",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.ib-sh.de/fileadmin/user_upload/die-ibsh/wer-wir-sind/organigramm_ib.sh.pdf",
+  "organ": "Organigramm",
+  "class": "E",
+  "level": 3
+ },
+ {
+  "url": "https://www.ib-sh.de/aktuelles/oeffentliche-zustellungen/",
+  "organ": "Öffentliche Zustellungen",
+  "class": "HORS-PEP",
+  "level": 4,
+  "hub": true
+ }
+]

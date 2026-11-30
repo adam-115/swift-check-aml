@@ -1,0 +1,27 @@
+[
+ {
+  "url": "https://www.ibb.de/en/about-us/bodies/bodies.html",
+  "organ": "Bodies",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.ibbgruppe.de/en/about-us/about-us.html",
+  "organ": "IBB Group",
+  "class": "E",
+  "level": 3,
+  "hub": true
+ },
+ {
+  "url": "https://www.ibb.de/media/dokumente/ueber-die-ibb/profil/organe/ibb-organigramm.pdf",
+  "organ": "Organigramm",
+  "class": "E",
+  "level": 3
+ },
+ {
+  "url": "https://www.ibb-business-team.de/en/company/management/",
+  "organ": "IBB Business Team – Management",
+  "class": "E",
+  "level": 3
+ }
+]

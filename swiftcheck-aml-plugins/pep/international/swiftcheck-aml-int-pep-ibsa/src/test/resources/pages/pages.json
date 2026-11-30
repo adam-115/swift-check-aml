@@ -1,0 +1,23 @@
+[
+ {
+  "url": "https://www.ib-sachsen-anhalt.de/fileadmin/user_upload/Dokumente/Presse/Mitglieder_des_Verwaltungsrates_der_Investitionsbank_Sachsen-Anhalt.pdf",
+  "organ": "Verwaltungsrat",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.ib-sachsen-anhalt.de/en/die-investitionsbank/struktur-der-ib/vorstand",
+  "organ": "Vorstand",
+  "class": "E",
+  "level": 2,
+  "render": true
+ },
+ {
+  "url": "https://www.ib-sachsen-anhalt.de/en/die-investitionsbank/struktur-der-ib",
+  "organ": "Struktur",
+  "class": "E",
+  "level": 3,
+  "hub": true,
+  "render": true
+ }
+]

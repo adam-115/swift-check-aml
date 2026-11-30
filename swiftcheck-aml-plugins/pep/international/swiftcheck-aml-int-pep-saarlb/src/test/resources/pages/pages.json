@@ -1,0 +1,27 @@
+[
+ {
+  "url": "https://saarlb.de/en/about-us/gouvernance-dentreprise/",
+  "organ": "Corporate governance",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://saarlb.de/en/about-us/pole-franco-allemand/",
+  "organ": "Pôle franco-allemand",
+  "class": "E",
+  "level": 3
+ },
+ {
+  "url": "https://pole-franco-allemand.de/fr/le-pole/",
+  "organ": "Pôle franco-allemand",
+  "class": "E",
+  "level": 3
+ },
+ {
+  "url": "https://saarlb.de/en/about-us/participations/",
+  "organ": "Participations",
+  "class": "E",
+  "level": 3,
+  "hub": true
+ }
+]

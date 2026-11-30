@@ -1,0 +1,24 @@
+[
+ {
+  "url": "https://www.deka.de/site/dekade_deka-gruppe_site/get/documents_E343033940/dekade/medienpool_dekade/deka_gruppe/de/Dokumente/Investor%20Relations/Barriefreie%20PDFs/DekaGruppe_Offenlegungsbericht_2024-12-31_DE.pdf",
+  "organ": "Offenlegungsbericht",
+  "class": "E",
+  "level": 2
+ },
+ {
+  "url": "https://www.deka.de/deka-group/who-we-are/our-structure/board-of-management",
+  "organ": "Board of Management (noms chargés hors page)",
+  "class": "E",
+  "level": 2,
+  "hub": true,
+  "render": true
+ },
+ {
+  "url": "https://www.deka.de/deka-group/who-we-are/our-structure/administrative-board",
+  "organ": "Administrative Board (noms chargés hors page)",
+  "class": "E",
+  "level": 2,
+  "hub": true,
+  "render": true
+ }
+]

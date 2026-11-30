@@ -1,0 +1,16 @@
+[
+ {
+  "url": "https://www.ilb.de/de/ueber-die-ilb/organisationsstruktur/organe-und-gremien/vorstand/",
+  "organ": "Vorstand",
+  "class": "E",
+  "level": 2,
+  "render": true
+ },
+ {
+  "url": "https://www.ilb.de/de/ueber-die-ilb/organisationsstruktur/organe-und-gremien/verwaltungsrat/",
+  "organ": "Verwaltungsrat",
+  "class": "E",
+  "level": 2,
+  "render": true
+ }
+]
