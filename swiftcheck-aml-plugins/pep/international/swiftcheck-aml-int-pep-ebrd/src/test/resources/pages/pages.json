@@ -1,0 +1,18 @@
+[
+ {"url": "https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/president-odile-renaud-basso.html", "organ": "", "class": "D", "level": 1, "rules": [
+  {"pattern": "^(?<name>[^\\n]+)\\n(?<role>President of the EBRD)$"}
+ ]},
+ {"url": "https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership.html", "organ": "Governance and leadership", "class": "D", "level": 2, "hub": true},
+ {"url": "https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/ebrd-board-of-directors.html", "organ": "", "class": "D", "level": 2},
+ {"url": "https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/ebrd-executive-committee.html", "organ": "Executive Committee", "class": "D", "level": 2, "rules": [
+  {"pattern": "^(?<name>[^\\n]+)\\n(?<role>President of the EBRD)\\nView Details$", "level": 1},
+  {"pattern": "^(?<name>[^\\n]+)\\n(?<role>[^\\n]+)\\nView Details$"}
+ ]},
+ {"url": "https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/ebrd-senior-leadership-group.html", "organ": "Senior Leadership Group", "class": "D", "level": 2, "rules": [
+  {"pattern": "^(?<name>[^\\n]+)\\n(?<role>[^\\n]+)\\nView Details$"}
+ ]},
+ {"url": "https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/former-ebrd-president-sir-suma-chakrabarti.html", "organ": "", "class": "D", "level": 1, "rules": [
+  {"pattern": "^{NAME} was the \\w+ President of the European Bank for Reconstruction and Development", "role": "Former President of the EBRD"}
+ ]},
+ {"url": "https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/corporate-governance/administrative-tribunal.html", "organ": "Administrative Tribunal", "class": "J", "level": 2, "hub": true}
+]

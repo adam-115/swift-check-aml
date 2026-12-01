@@ -1,0 +1,9 @@
+[
+ {"url": "https://www.ilo.org/about-ilo/ilo-director-general", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "^{NAME} was (?:re-)?elected as the ILO’s \\w+ (?<role>Director-General)"}
+ ]},
+ {"url": "https://www.ilo.org/resource/other/composition-tribunal", "organ": "ILO Administrative Tribunal", "class": "J", "level": 2, "rules": [
+  {"pattern": "^{NAME} \\((?<country>[^)]+)\\), (?<role>President|Vice-President)$"},
+  {"pattern": "^{NAME} \\((?<country>[^)]+)\\)$", "role": "Judge"}
+ ]}
+]

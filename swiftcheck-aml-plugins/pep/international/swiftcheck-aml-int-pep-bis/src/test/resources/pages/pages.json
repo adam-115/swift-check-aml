@@ -1,0 +1,14 @@
+[
+ {"url": "https://www.bis.org/about/organisation/management", "organ": "", "class": "D", "level": 2, "rules": [
+  {"pattern": "^{NAME}, (?<role>General Manager)$", "level": 1},
+  {"pattern": "^{NAME}, (?<role>[^.\\n]{5,140})$"}
+ ]},
+ {"url": "https://www.bis.org/about/organisation/board", "organ": "Board of Directors", "class": "D", "level": 2, "rules": [
+  {"pattern": "^{NAME}\\n[^\\n]+\\nThe BIS chair$", "role": "Chair of the Board of Directors"},
+  {"pattern": "^{NAME}, (?<place>[^\\n]+)$", "role": "Member of the Board of Directors", "from": "^BIS Board Members$", "until": "^The Board has adopted"}
+ ]},
+ {"url": "https://www.bis.org/about/legal/atbis", "organ": "Administrative Tribunal (ATBIS)", "class": "J", "level": 2, "rules": [
+  {"pattern": "^(?<role>President|Vice-president)\\n{NAME}(?: PhD)?$", "from": "^Members of the ATBIS$", "until": "^Decisions of the ATBIS"},
+  {"pattern": "^{NAME}(?: PhD)?\\n(?<nat>[\\p{L} ]+), [^\\n]+$", "role": "Member", "from": "^Members$", "until": "^Decisions of the ATBIS"}
+ ]}
+]

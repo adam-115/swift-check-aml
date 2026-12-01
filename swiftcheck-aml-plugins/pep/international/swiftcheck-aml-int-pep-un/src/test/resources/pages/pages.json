@@ -1,0 +1,15 @@
+[
+ {"url": "https://www.un.org/sg/en", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "^{NAME}, United Nations (?<role>Secretary-General)$"}
+ ]},
+ {"url": "https://www.un.org/sg/en/dsg/about-the-deputy-secretary-general", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "The current (?<role>Deputy Secretary-General) is {NAME}, of (?<country>[\\p{L} ]+)\\. She took office in {START}"},
+  {"pattern": "The current (?<role>Deputy Secretary-General) is {NAME}, of (?<country>[\\p{L} ]+)\\. He took office in {START}"}
+ ]},
+ {"url": "https://www.un.org/en/internaljustice/undt/judges.shtml", "organ": "United Nations Dispute Tribunal (UNDT)", "class": "J", "level": 2, "rules": [
+  {"pattern": "^{NAME} \\((?<country>[^)]+)\\)$", "role": "Judge"}
+ ]},
+ {"url": "https://www.un.org/en/internaljustice/unat/judges.shtml", "organ": "United Nations Appeals Tribunal (UNAT)", "class": "J", "level": 2, "rules": [
+  {"pattern": "^{NAME}, (?<role>President|First Vice-President|Second Vice-President|Judge) \\((?<country>[^)]+)\\)$"}
+ ]}
+]

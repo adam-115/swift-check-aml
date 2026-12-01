@@ -41,7 +41,8 @@ class IntPepEsmParserTest {
     @Test
     void readsEveryMemberWithoutBrokenPage() throws Exception {
         IntlPepParser.Result r = run();
-        assertEquals(48, r.persons(), r.message());
+        // 48 membres des trois conseils + direction de l'organigramme et ancien directeur général (Story 14)
+        assertEquals(68, r.persons(), r.message());
         assertTrue(r.broken().isEmpty(), r.message());
     }
 
@@ -64,7 +65,10 @@ class IntPepEsmParserTest {
         assertTrue(notes(r, "Lars Klingbeil").contains("pep_level: 1"));
         assertEquals(Set.of("de"), IntlPepTestSupport.person(r, "Lars Klingbeil").getValues("country"));
         assertEquals("Chairperson – Board of Governors", positions(r, "Kyriakos Pierrakakis"));
-        assertEquals("Managing Director – Board of Directors", positions(r, "Pierre Gramegna"));
+        assertTrue(positions(r, "Pierre Gramegna").contains("Managing Director – Board of Directors"));
+        assertTrue(notes(r, "Pierre Gramegna").contains("pep_level: 1"));
+        assertTrue(positions(r, "Klaus Regling").contains("Former Managing Director (2012 - 2022)"));
+        assertTrue(positions(r, "Christophe Frankel").contains("Deputy Managing Director / Chief Risk Officer – Management"));
         assertTrue(notes(r, "Jeanette Schwamberger").contains("pep_level: 2"));
         assertEquals("Vice-Chairperson – Board of Auditors", positions(r, "Helmut Berger"));
     }

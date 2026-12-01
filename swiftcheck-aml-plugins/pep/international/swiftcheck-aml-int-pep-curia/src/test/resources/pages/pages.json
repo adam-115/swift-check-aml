@@ -1,0 +1,9 @@
+[
+ {"url": "https://curia.europa.eu/site/jcms/d2_5093", "organ": "", "class": "J", "level": 1, "rules": [
+  {"pattern": "The current President, {NAME}, was first elected in {START}", "role": "President of the Court of Justice"}
+ ]},
+ {"url": "https://curia.europa.eu/site/jcms/d2_5094", "organ": "", "class": "J", "level": 2, "rules": [
+  {"pattern": "The current President is {NAME}, who was first elected in {START}", "role": "President of the General Court", "level": 1},
+  {"pattern": "The longest-serving Judge at the General Court is {NAME}, from (?<country>[\\p{L} ]+), who was first appointed in {START}", "role": "Judge at the General Court"}
+ ]}
+]

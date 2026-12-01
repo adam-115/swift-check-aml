@@ -1,0 +1,19 @@
+[
+ {"url": "https://www.afdb.org/en/about/organisational-structure/the-president", "organ": "", "class": "D", "level": 1, "rules": [
+  {"pattern": "^{NAME} was elected the \\w+ president of the African Development Bank Group(?: on {DATE})?", "role": "President"}
+ ]},
+ {"url": "https://www.afdb.org/en/about-us/organisational-structure/board-of-directors", "organ": "Board of Directors", "class": "D", "level": 2, "hub": true},
+ {"url": "https://www.afdb.org/en/about-us/organisational-structure/board-of-governors", "organ": "Board of Governors", "class": "D", "level": 2, "hub": true},
+ {"url": "https://www.afdb.org/en/about-us/organisational-structure/administrative-tribunal", "organ": "Administrative Tribunal", "class": "J", "level": 2, "rules": [
+  {"pattern": "A (?<role>President|Vice-President) in the person of {NAME}, of (?<country>[\\p{L} ]+?) nationality"},
+  {"pattern": "^{NAME}, of (?<country>[\\p{L} ]+?) nationality", "role": "Judge"},
+  {"pattern": "headed by the (?<role>Executive Secretary), {NAME}, of (?<country>[\\p{L} ]+?) nationality"}
+ ]},
+ {"url": "https://www.afdb.org/en/organisational-structure-board-directors/list-afdb-group-board-members", "organ": "Board of Directors", "class": "D", "level": 2, "rules": [
+  {"pattern": "^{NAME} \\| (?<role>Executive Director|Alternate Executive Director)(?: \\| (?<country>[^\\n|]+))?$"}
+ ]},
+ {"url": "https://www.afdb.org/en/organisational-structure/list-governors-and-alternate-governors", "organ": "Board of Governors", "class": "D", "level": 2, "rules": [
+  {"pattern": "^(?<country>[\\p{L} ,’'().-]+?) AD[BF](?: AD[BF])?(?: NTF)?\\n(?<role>Governor)\\n{NAME}$"},
+  {"pattern": "^(?<country>[\\p{L} ,’'().-]+?) AD[BF](?: AD[BF])?(?: NTF)?\\n(?:[^\\n]*\\n){1,8}?(?<role>Alternate Governor)\\n{NAME}$"}
+ ]}
+]

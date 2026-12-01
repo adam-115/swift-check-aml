@@ -1,0 +1,10 @@
+[
+ {"url": "https://www.unrwa.org/who-we-are/our-leadership", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "^{NAME}, UNRWA (?<role>Commissioner-General(?: ad interim)?)$"},
+  {"pattern": "^{NAME}, UNRWA (?<role>Deputy Commissioner-General \\([^)]+\\))$", "level": 2}
+ ]},
+ {"url": "https://www.unrwa.org/unrwa-dispute-tribunal", "organ": "UNRWA Dispute Tribunal", "class": "J", "level": 2, "rules": [
+  {"pattern": "^{NAME}, (?<role>presiding)$"},
+  {"pattern": "^{NAME} \\((?<role>ad litem)\\)$"}
+ ]}
+]

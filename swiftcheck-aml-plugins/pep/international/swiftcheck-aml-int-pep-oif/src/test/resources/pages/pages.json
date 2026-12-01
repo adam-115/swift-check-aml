@@ -1,0 +1,6 @@
+[
+ {"url": "https://www.francophonie.org/la-secretaire-generale-de-la-francophonie-83", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "^La Secrétaire générale de la Francophonie\\n{NAME}$", "role": "Secretary General of La Francophonie"},
+  {"pattern": "^Le Secrétaire général de la Francophonie\\n{NAME}$", "role": "Secretary General of La Francophonie"}
+ ]}
+]

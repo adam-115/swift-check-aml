@@ -1,0 +1,7 @@
+[
+ {"url": "https://www.aiib.org/en/who-we-are/about-aiib/leadership/index.html", "organ": "", "class": "D", "level": 2, "rules": [
+  {"pattern": "^(?<name>[^\\n]+)\\n(?<role>President and Chair of the Board of Directors)$", "level": 1},
+  {"pattern": "^(?<name>[^\\n]+)\\n(?<role>(?!President and Chair)[^\\n]{3,200})\\n[^\\n]+\\nREAD MORE$"}
+ ]},
+ {"url": "https://www.aiib.org/en/about-aiib/governance/index.html", "organ": "Governance", "class": "D", "level": 2, "hub": true}
+]

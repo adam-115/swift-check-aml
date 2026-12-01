@@ -1,0 +1,15 @@
+[
+ {"url": "https://www.unidroit.org/about-unidroit/secretariat/", "organ": "Secretariat", "class": "H", "level": 1, "rules": [
+  {"pattern": "^(?<role>Secretary-General)\\n{NAME}$"},
+  {"pattern": "^(?<role>Deputy Secretary-General)\\n{NAME}$", "level": 2}
+ ]},
+ {"url": "https://www.unidroit.org/organs/governing-council/members-of-the-governing-council/", "organ": "Governing Council", "class": "H", "level": 3, "rules": [
+  {"pattern": "^(?<role>President of the Governing Council): {NAME}$", "level": 2},
+  {"pattern": "^{NAME} \\((?<country>[^/)]+?)(?: / [^)]+)?\\)$", "role": "Member", "from": "^Members:$"},
+  {"pattern": "^Member appointed by the General Assembly[^\\n]*\\n{NAME}\\.?$", "role": "Member"}
+ ]},
+ {"url": "https://www.unidroit.org/administrative-tribunal/", "organ": "Administrative Tribunal", "class": "J", "level": 2, "rules": [
+  {"pattern": "^{NAME}$", "role": "Full member", "from": "^FULL MEMBERS$", "until": "^SUBSTITUTE MEMBER$"},
+  {"pattern": "^{NAME}$", "role": "Substitute member", "from": "^SUBSTITUTE MEMBER$", "until": "^AREAS OF WORK$"}
+ ]}
+]

@@ -23,5 +23,23 @@
   "organ": "Board of Auditors",
   "class": "H / D",
   "level": 2
+ },
+ {
+  "url": "https://www.esm.europa.eu/profile/pierre-gramegna",
+  "organ": "",
+  "class": "D",
+  "level": 1
+ },
+ {
+  "url": "https://www.esm.europa.eu/about-us",
+  "organ": "Management",
+  "class": "D",
+  "level": 2
+ },
+ {
+  "url": "https://www.esm.europa.eu/profile/klaus-regling",
+  "organ": "",
+  "class": "D",
+  "level": 1
  }
 ]

@@ -1,0 +1,7 @@
+[
+ {"url": "https://opecfund.org/who-we-are/accountability/administrative-tribunal/about-the-tribunal", "organ": "Administrative Tribunal", "class": "J", "level": 2, "hub": true},
+ {"url": "https://opecfund.org/who-we-are/accountability/administrative-tribunal/judges", "organ": "Administrative Tribunal", "class": "J", "level": 2, "rules": [
+  {"pattern": "^(?<role>President|Vice President)\\n{NAME} \\((?<country>[^)]+)\\)$"},
+  {"pattern": "^{NAME} \\((?<country>[^)]+)\\)$", "role": "Judge", "from": "^Judges\\n(?=Dr|Judge|Mr|Ms)", "until": "^Documents$"}
+ ]}
+]

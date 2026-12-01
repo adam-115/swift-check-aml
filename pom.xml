@@ -117,6 +117,31 @@
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-eib</module>
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-eca</module>
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-nato</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-coe</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ceb</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-otif</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-hcch</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-eumetsat</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ecmwf</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-esa</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-oecd</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-unrwa</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-worldbank</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ilo</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-un</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-opecfund</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-nib</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-oif</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-commonwealth</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-bis</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-unidroit</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ebrd</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-curia</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-iadb</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-sadc</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-au</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-afdb</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-aiib</module>
         <!-- Banques publiques allemandes (référentiel 11 entités, Story 2) : un plugin par établissement -->
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-kfw</module>
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ipex</module>

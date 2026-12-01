@@ -1,0 +1,8 @@
+[
+ {"url": "https://www.ecmwf.int/en/about/who-we-are/governance", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "The current (?<role>Director-General) is {NAME}\\."}
+ ]},
+ {"url": "https://www.ecmwf.int/en/about/who-we-are/governance/council", "organ": "ECMWF Council", "class": "H", "level": 2, "rules": [
+  {"pattern": "^(?<role>President|Vice-President)\\n{NAME}, (?<country>[^\\n]+)$"}
+ ]}
+]

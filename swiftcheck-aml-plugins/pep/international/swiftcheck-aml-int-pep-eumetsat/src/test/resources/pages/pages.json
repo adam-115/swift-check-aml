@@ -1,0 +1,12 @@
+[
+ {"url": "https://www.eumetsat.int/who-we-are/management", "organ": "Management", "class": "H", "level": 1, "hub": true},
+ {"url": "https://www.eumetsat.int/who-we-are/governance", "organ": "", "class": "H", "level": 2, "rules": [
+  {"pattern": "^(?<role>Chairperson|Vice-Chairperson)\\n{NAME}\\n(?<country>[^\\n]+)\\n(?<start>[\\d.]+) - ", "until": "^Policy Advisory Committee \\(PAC\\) Leaders$"},
+  {"pattern": "^(?<section>[^\\n]+?) Leaders\\n(?:[^\\n]*\\n)*?(?<role>Chairperson)\\n{NAME}\\n(?<country>[^\\n]+)\\n(?<start>[\\d.]+) - ", "level": 3, "from": "^Policy Advisory Committee \\(PAC\\) Leaders$"},
+  {"pattern": "^(?<role>Vice-Chairperson)\\n{NAME}\\n(?<country>[^\\n]+)\\n(?<start>[\\d.]+) - ", "level": 3, "from": "^Policy Advisory Committee \\(PAC\\) Leaders$"}
+ ]},
+ {"url": "https://www.eumetsat.int/legal-framework/eumetsat-appeals-board", "organ": "EUMETSAT Appeals Board", "class": "J", "level": 2, "rules": [
+  {"pattern": "^{NAME}\\((?<country>[^)]+?) national\\), (?<role>Chair|Member)\\.", "from": "current Members are:", "until": "current Deputy Members are:"},
+  {"pattern": "^{NAME}\\((?<country>[^)]+?) national\\), ", "role": "Deputy Member", "from": "current Deputy Members are:"}
+ ]}
+]

@@ -1,0 +1,632 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Story 14 : Conseil de l'Europe et organisations internationales listees par son Tribunal administratif. Un parser
+      autonome par organisation (domaine et sous-domaines). Parametre « pages » : tableau JSON des liens de la story (url,
+      organe, Classe PEP en lettre, Level 1 a 4, « hub » pour les pages sans personne) ; pour les organisations
+      internationales, « rules » donne les expressions qui lisent les personnes de chaque page (voir Rules.java).
+      Delai de 2 s entre deux requetes ; relecture hebdomadaire (refresh_hours 168).
+      Fonctions terminees (anciens SG, juges, compositions successives) : Occupancy status ended + endDate.
+      Sans parser : APCE, OEA (defi Cloudflare), ADB et FMI (403 depuis le poste), SatCen (page ecrite en JavaScript),
+      Mercosur, CARICOM et CCNR (pages sans noms). OTAN : int-pep-nato (changeSet 166). MES : pages ajoutees a int-pep-esm
+      par le changeSet 169-int-pep-esm-story14-pages ci-dessous.
+      Une page en erreur 4xx/5xx ou sans personne est notee SOURCE_BROKEN sans arreter les autres ; si aucune personne
+      n'est lue, l'execution echoue et la publication precedente est gardee.
+    -->
+
+    <changeSet id="169-register-int-pep-coe" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_coe'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Conseil de l Europe"/>
+            <column name="description" value="Secretariat general (SG, SGA, anciens SG, Cabinet, directeurs), Comite des Ministres (46 ministres, 46 Representants permanents), Congres (612 sieges, Bureau, membres honoraires), CEDH (juges, juges depuis 1959, Greffe), Commissaire, Tribunal administratif (depuis 1965), OAC, Commission de Venise, organes de suivi (GRECO, MONEYVAL, CPT, ECRI, CEDS, GREVIO, GRETA)"/>
+            <column name="dataset_name" value="int_pep_coe"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.coe.int/en/web/portal/organisation"/>
+            <column name="plugin_id" value="int-pep-coe"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.coe.int/en/web/secretary-general/biography1\",\"organ\":\"\",\"class\":\"H\",\"level\":1},{\"url\":\"https://www.coe.int/en/web/secretary-general/deputy-secretary-general\",\"organ\":\"\",\"class\":\"H\",\"level\":1},{\"url\":\"https://www.coe.int/en/web/secretary-general/former-secretary-general\",\"organ\":\"\",\"class\":\"H\",\"level\":1},{\"url\":\"https://www.coe.int/en/web/secretary-general/office-of-the-secretary-general\",\"organ\":\"Office of the Secretary General\",\"class\":\"H\",\"level\":2},{\"url\":\"https://rm.coe.int/organisationchart-coe-en/1680979c2d\",\"organ\":\"\",\"class\":\"H\",\"level\":2},{\"url\":\"https://www.coe.int/fr/web/organisation/organisation-and-mandates-of-the-secretariat\",\"organ\":\"Organisation and mandates of the Secretariat\",\"class\":\"H\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/portal/organisation\",\"organ\":\"Administrative entities\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/human-rights-rule-of-law/gianluca-esposito\",\"organ\":\"Directorate General of Human Rights and Rule of Law (DGI)\",\"class\":\"H\",\"level\":2},{\"url\":\"https://www.coe.int/en/web/human-rights-rule-of-law/dgi-directorates\",\"organ\":\"DGI directorates\",\"class\":\"H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/democracy-and-human-dignity/home\",\"organ\":\"\",\"class\":\"H\",\"level\":2},{\"url\":\"https://www.coe.int/fr/web/secretary-general/special-envoy-of-secretary-general-on-the-situation-of-children-of-ukraine\",\"organ\":\"\",\"class\":\"H\",\"level\":2},{\"url\":\"https://rm.coe.int/cv-special-envoy-children-ukraine/1680b403d8\",\"organ\":\"\",\"class\":\"H\",\"level\":2},{\"url\":\"https://www.coe.int/en/web/programmes/external-offices\",\"organ\":\"Council of Europe external offices\",\"class\":\"H\",\"level\":3},{\"url\":\"https://www.coe.int/en/web/cm/members-cm\",\"organ\":\"Committee of Ministers\",\"class\":\"G\",\"level\":1},{\"url\":\"https://www.coe.int/en/web/cm/ministers-deputies\",\"organ\":\"Permanent Representative to the Council of Europe\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.coe.int/en/web/cm/bureau\",\"organ\":\"\",\"class\":\"E\",\"level\":2},{\"url\":\"https://www.coe.int/fr/web/cm/cm-presidency\",\"organ\":\"\",\"class\":\"G\",\"level\":1},{\"url\":\"https://www.coe.int/en/web/presidency/montenegro-presidency\",\"organ\":\"Montenegro presidency\",\"class\":\"G\",\"level\":1,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/cm/seccm\",\"organ\":\"\",\"class\":\"H\",\"level\":2},{\"url\":\"https://www.coe.int/en/web/congress/search-members\",\"organ\":\"Members list\",\"class\":\"B\",\"level\":3,\"hub\":true},{\"url\":\"https://congress-connect-public-api.coe.int/api/members\",\"organ\":\"\",\"class\":\"B\",\"level\":3},{\"url\":\"https://www.coe.int/fr/web/congress/presidency\",\"organ\":\"\",\"class\":\"B\",\"level\":1},{\"url\":\"https://www.coe.int/fr/web/congress/bureau-du-congres\",\"organ\":\"Bureau of the Congress\",\"class\":\"B\",\"level\":2,\"hub\":true},{\"url\":\"https://congress-connect-public-api.coe.int/api/office/\",\"organ\":\"\",\"class\":\"B\",\"level\":2},{\"url\":\"https://www.coe.int/fr/web/congress/chamber?id=0\",\"organ\":\"Chamber of Local Authorities\",\"class\":\"B\",\"level\":3,\"hub\":true},{\"url\":\"https://congress-connect-public-api.coe.int/api/chambers/0\",\"organ\":\"\",\"class\":\"B\",\"level\":3},{\"url\":\"https://www.coe.int/en/web/congress/national-delegations\",\"organ\":\"National delegations\",\"class\":\"B\",\"level\":3,\"hub\":true},{\"url\":\"https://www.coe.int/fr/web/congress/honorary-members\",\"organ\":\"Honorary members\",\"class\":\"B\",\"level\":3,\"hub\":true},{\"url\":\"https://congress-connect-public-api.coe.int/api/honorary-members\",\"organ\":\"\",\"class\":\"B\",\"level\":3},{\"url\":\"https://www.coe.int/en/web/congress/secretary-general\",\"organ\":\"\",\"class\":\"H\",\"level\":2},{\"url\":\"https://www.coe.int/en/web/congress/gie\",\"organ\":\"Group of Independent Experts (GIE)\",\"class\":\"H\",\"level\":4,\"hub\":true},{\"url\":\"https://congress-connect-public-api.coe.int/api/gie\",\"organ\":\"\",\"class\":\"H\",\"level\":4},{\"url\":\"https://www.echr.coe.int/composition-of-the-court\",\"organ\":\"European Court of Human Rights\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.echr.coe.int/documents/d/echr/list_judges_since_1959_bil\",\"organ\":\"European Court of Human Rights\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.echr.coe.int/the-registry\",\"organ\":\"European Court of Human Rights\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.echr.coe.int/president-o-leary\",\"organ\":\"European Court of Human Rights\",\"class\":\"J\",\"level\":1},{\"url\":\"https://www.coe.int/web/commissioner/the-commissioner/michael-o-flaherty\",\"organ\":\"\",\"class\":\"H\",\"level\":1},{\"url\":\"https://www.coe.int/fr/web/commissioner/the-commissioner\",\"organ\":\"\",\"class\":\"H\",\"level\":1},{\"url\":\"https://www.coe.int/fr/web/commissioner/previous-commissioners\",\"organ\":\"\",\"class\":\"H\",\"level\":1},{\"url\":\"https://www.coe.int/web/commissioner/who-is-who\",\"organ\":\"\",\"class\":\"H\",\"level\":2},{\"url\":\"https://www.coe.int/fr/web/tribunal/juges\",\"organ\":\"\",\"class\":\"J\",\"level\":2},{\"url\":\"https://rm.coe.int/differentes-compositions-de-la-commission-de-recours-tribunal-administ/16807b6a4e\",\"organ\":\"\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.coe.int/fr/web/tribunal/ccnr\",\"organ\":\"Organisations rattachées (CCNR, HCCH, OTIF)\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/fr/web/tribunal/co-ordinated-organisations\",\"organ\":\"Organisations coordonnées\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/fr/web/tribunal/united-nations-and-specialised-agencies\",\"organ\":\"ONU et institutions spécialisées\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/fr/web/tribunal/organisations-based-in-europe\",\"organ\":\"Organisations basées en Europe\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/tribunal/organisations-based-in-asia\",\"organ\":\"Organisations basées en Asie\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/tribunal/organisations-based-in-africa\",\"organ\":\"Organisations basées en Afrique\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/tribunal/organisations-based-in-america\",\"organ\":\"Organisations basées en Amérique\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/oversight-advisory-committee/members\",\"organ\":\"Oversight Advisory Committee\",\"class\":\"H\",\"level\":3},{\"url\":\"https://www.coe.int/fr/web/venice-commission/individual-members\",\"organ\":\"\",\"class\":\"J\",\"level\":3},{\"url\":\"https://www.coe.int/fr/web/venice-commission/president\",\"organ\":\"\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.coe.int/fr/web/venice-commission/bureau-and-sub-commissions\",\"organ\":\"\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.coe.int/fr/web/venice-commission/secretariat\",\"organ\":\"\",\"class\":\"H\",\"level\":2},{\"url\":\"https://www.coe.int/fr/web/venice-commission/member-states\",\"organ\":\"Member states\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.venice.coe.int/WebForms/pages/?p=01_Presentation&lang=EN\",\"organ\":\"Venice Commission (historical site)\",\"class\":\"J\",\"level\":3,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/greco/structure/bureau\",\"organ\":\"\",\"class\":\"H\",\"level\":4},{\"url\":\"https://www.coe.int/en/web/greco/structure/member-and-observers\",\"organ\":\"GRECO member states and observers\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/moneyval/moneyval-brief/secretariat\",\"organ\":\"\",\"class\":\"H\",\"level\":3},{\"url\":\"https://www.coe.int/en/web/moneyval/moneyval-brief/members\",\"organ\":\"MONEYVAL members\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/cpt/cpt-members\",\"organ\":\"European Committee for the Prevention of Torture (CPT)\",\"class\":\"H\",\"level\":4},{\"url\":\"https://www.coe.int/fr/web/european-commission-against-racism-and-intolerance/ecri-members\",\"organ\":\"European Commission against Racism and Intolerance (ECRI)\",\"class\":\"H\",\"level\":4},{\"url\":\"https://www.coe.int/fr/web/european-commission-against-racism-and-intolerance/deputies-to-the-ecri-members\",\"organ\":\"European Commission against Racism and Intolerance (ECRI)\",\"class\":\"H\",\"level\":4},{\"url\":\"https://www.coe.int/fr/web/european-commission-against-racism-and-intolerance/ecri-secretariat\",\"organ\":\"European Commission against Racism and Intolerance (ECRI)\",\"class\":\"H\",\"level\":3},{\"url\":\"https://www.coe.int/en/web/european-social-charter/members\",\"organ\":\"European Committee of Social Rights\",\"class\":\"H\",\"level\":4},{\"url\":\"https://www.coe.int/en/web/istanbul-convention/members2\",\"organ\":\"GREVIO\",\"class\":\"H\",\"level\":4},{\"url\":\"https://www.coe.int/en/web/anti-human-trafficking/composition\",\"organ\":\"GRETA\",\"class\":\"H\",\"level\":4},{\"url\":\"https://www.coe.int/en/web/ingo/the-president\",\"organ\":\"Conference of INGOs – President\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/portal/monitoring-bodies\",\"organ\":\"Monitoring bodies\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/fr/web/ingo\",\"organ\":\"Conference of INGOs\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true},{\"url\":\"https://www.coe.int/en/web/ingo/standing-committee\",\"organ\":\"Conference of INGOs – Standing Committee\",\"class\":\"HORS-PEP\",\"level\":4,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Conseil de l Europe : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Council of Europe"/>
+            <column name="notes" value="Story 14, liens 1-19, 23-38, 43-64, 148-156 ; un parser pour coe.int et ses sous-domaines (rm, echr, venice) et l API publique congress-connect-public-api.coe.int. APCE (pace.coe.int) : defi anti-robot, pas de page."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-ceb" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ceb'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Banque de developpement du Conseil de l Europe (CEB)"/>
+            <column name="description" value="Gouverneur (Classe D, Level 1), vice-gouverneurs, Conseil de direction et Conseil d administration (un representant par Etat), Comite de surveillance (Level 2)"/>
+            <column name="dataset_name" value="int_pep_ceb"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://coebank.org/fr/about/structure-management/"/>
+            <column name="plugin_id" value="int-pep-ceb"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://coebank.org/fr/about/structure-management/governor/\",\"organ\":\"\",\"class\":\"D\",\"level\":1},{\"url\":\"https://coebank.org/fr/about/structure-management/governing-board/\",\"organ\":\"\",\"class\":\"D\",\"level\":2},{\"url\":\"https://coebank.org/fr/about/structure-management/administrative-council/\",\"organ\":\"\",\"class\":\"D\",\"level\":2},{\"url\":\"https://coebank.org/fr/about/structure-management/auditing-board/\",\"organ\":\"\",\"class\":\"D\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Council of Europe Development Bank : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Council of Europe Development Bank (CEB)"/>
+            <column name="notes" value="Story 14, liens 39 a 42."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-aiib" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_aiib'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Banque asiatique d investissement dans les infrastructures (AIIB)"/>
+            <column name="description" value="Presidente (Level 1), vice-presidents et direction (Level 2)"/>
+            <column name="dataset_name" value="int_pep_aiib"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.aiib.org/en/who-we-are/about-aiib/leadership/index.html"/>
+            <column name="plugin_id" value="int-pep-aiib"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.aiib.org/en/who-we-are/about-aiib/leadership/index.html\",\"organ\":\"\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<name>[^\\\\n]+)\\\\n(?<role>President and Chair of the Board of Directors)$\",\"level\":1},{\"pattern\":\"^(?<name>[^\\\\n]+)\\\\n(?<role>(?!President and Chair)[^\\\\n]{3,200})\\\\n[^\\\\n]+\\\\nREAD MORE$\"}]},{\"url\":\"https://www.aiib.org/en/about-aiib/governance/index.html\",\"organ\":\"Governance\",\"class\":\"D\",\"level\":2,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Asian Infrastructure Investment Bank (AIIB) : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Asian Infrastructure Investment Bank (AIIB)"/>
+            <column name="notes" value="Story 14, liens 69-70. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-afdb" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_afdb'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Banque africaine de developpement (BAD)"/>
+            <column name="description" value="President (Level 1), administrateurs et suppleants, gouverneurs et suppleants (Level 2), Tribunal administratif"/>
+            <column name="dataset_name" value="int_pep_afdb"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.afdb.org/en/about/organisational-structure/the-president"/>
+            <column name="plugin_id" value="int-pep-afdb"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.afdb.org/en/about/organisational-structure/the-president\",\"organ\":\"\",\"class\":\"D\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME} was elected the \\\\w+ president of the African Development Bank Group(?: on {DATE})?\",\"role\":\"President\"}]},{\"url\":\"https://www.afdb.org/en/about-us/organisational-structure/board-of-directors\",\"organ\":\"Board of Directors\",\"class\":\"D\",\"level\":2,\"hub\":true},{\"url\":\"https://www.afdb.org/en/about-us/organisational-structure/board-of-governors\",\"organ\":\"Board of Governors\",\"class\":\"D\",\"level\":2,\"hub\":true},{\"url\":\"https://www.afdb.org/en/about-us/organisational-structure/administrative-tribunal\",\"organ\":\"Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"A (?<role>President|Vice-President) in the person of {NAME}, of (?<country>[\\\\p{L} ]+?) nationality\"},{\"pattern\":\"^{NAME}, of (?<country>[\\\\p{L} ]+?) nationality\",\"role\":\"Judge\"},{\"pattern\":\"headed by the (?<role>Executive Secretary), {NAME}, of (?<country>[\\\\p{L} ]+?) nationality\"}]},{\"url\":\"https://www.afdb.org/en/organisational-structure-board-directors/list-afdb-group-board-members\",\"organ\":\"Board of Directors\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME} \\\\| (?<role>Executive Director|Alternate Executive Director)(?: \\\\| (?<country>[^\\\\n|]+))?$\"}]},{\"url\":\"https://www.afdb.org/en/organisational-structure/list-governors-and-alternate-governors\",\"organ\":\"Board of Governors\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<country>[\\\\p{L} ,’'().-]+?) AD[BF](?: AD[BF])?(?: NTF)?\\\\n(?<role>Governor)\\\\n{NAME}$\"},{\"pattern\":\"^(?<country>[\\\\p{L} ,’'().-]+?) AD[BF](?: AD[BF])?(?: NTF)?\\\\n(?:[^\\\\n]*\\\\n){1,8}?(?<role>Alternate Governor)\\\\n{NAME}$\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) African Development Bank Group : reutilisation avec citation de la source"/>
+            <column name="attribution" value="African Development Bank Group"/>
+            <column name="notes" value="Story 14, liens 71-74, plus les listes des administrateurs et des gouverneurs liees depuis ces pages. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-au" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_au'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Union africaine"/>
+            <column name="description" value="President de la Commission (Level 1), anciens presidents avec dates, vice-presidente (Level 2)"/>
+            <column name="dataset_name" value="int_pep_au"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://au.int/en/auc-chairperson"/>
+            <column name="plugin_id" value="int-pep-au"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://au.int/en/auc-chairperson\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"current chairperson of the African Union Commission is {NAME}, (?<country>[\\\\p{L} ’'-]+)\",\"role\":\"Chairperson of the African Union Commission\"},{\"pattern\":\"^{START}\\\\s*[–-]\\\\s*{END}[^\\\\n]*?- {NAME}, (?<country>[^\\\\n(]+?)(?: \\\\(interim\\\\))?$\",\"role\":\"Chairperson of the African Union Commission\",\"ended\":true}]},{\"url\":\"https://au.int/en/commission\",\"organ\":\"African Union Commission\",\"class\":\"H\",\"level\":2,\"hub\":true},{\"url\":\"https://au.int/en/tribunal\",\"organ\":\"African Union Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"hub\":true},{\"url\":\"https://au.int/en/dcpauc7\",\"organ\":\"\",\"class\":\"H\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME}\\\\n(?:[^\\\\n]*\\\\n)?Deputy Chairperson$\",\"role\":\"Deputy Chairperson of the African Union Commission\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) African Union : reutilisation avec citation de la source"/>
+            <column name="attribution" value="African Union"/>
+            <column name="notes" value="Story 14, liens 75-77, plus la page de la vice-presidente ; Commission et Tribunal : pages sans noms (hubs). Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-sadc" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_sadc'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Communaute de developpement de l Afrique australe (SADC)"/>
+            <column name="description" value="Presidences tournantes de la SADC et de l Organe (chefs d Etat, Classe G, Level 1), juges du Tribunal administratif (Level 2)"/>
+            <column name="dataset_name" value="int_pep_sadc"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.sadc.int/sadc-chairperson"/>
+            <column name="plugin_id" value="int-pep-sadc"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.sadc.int/sadc-chairperson\",\"organ\":\"\",\"class\":\"G\",\"level\":1,\"rules\":[{\"pattern\":\"^(?<country>[^\\\\n]+)\\\\n(?<name>[^\\\\n]+)\\\\n(?<role>(?:Incoming |Outgoing )?Chairperson of (?:SADC|Organ))$\"}]},{\"url\":\"https://www.sadc.int/services-and-centres/sadc-administrative-tribunal-sadcat\",\"organ\":\"SADC Administrative Tribunal (SADCAT)\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<role>Judge President|Vice President)- {NAME}(?:,| a | serves)\",\"until\":\"^SADCAT JUDGES\"},{\"pattern\":\"^{NAME}(?:,| a Judge| serves)\",\"role\":\"Judge\",\"until\":\"^SADCAT JUDGES\"}]},{\"url\":\"https://www.sadc.int/directorates-and-units\",\"organ\":\"SADC Secretariat directorates and units\",\"class\":\"H\",\"level\":4,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Southern African Development Community : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Southern African Development Community"/>
+            <column name="notes" value="Story 14, liens 78-80. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-iadb" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_iadb'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Banque interamericaine de developpement (BID)"/>
+            <column name="description" value="President (Level 1), vice-presidents et direction, Tribunal administratif (Level 2)"/>
+            <column name="dataset_name" value="int_pep_iadb"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.iadb.org/en/who-we-are/how-we-are-organized/management-biographies"/>
+            <column name="plugin_id" value="int-pep-iadb"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.iadb.org/en/who-we-are/how-we-are-organized/management-biographies\",\"organ\":\"\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<role>President)\\\\n(?<name>[^\\\\n]+)$\",\"level\":1,\"from\":\"^Name and Biography$\",\"until\":\"^The Office of Institutional Integrity\"},{\"pattern\":\"^(?<role>[^\\\\n]+)\\\\n(?<name>[^\\\\n]+)$\",\"from\":\"^Name and Biography$\",\"until\":\"^The Office of Institutional Integrity\"}]},{\"url\":\"https://www.iadb.org/en/who-we-are/transparency/administrative-tribunal\",\"organ\":\"Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<name>[^\\\\n]+?)(?: \\\\((?<role>President|Vice-president|Executive Secretary)\\\\))?\\\\n(?<country>[^\\\\n]+)\\\\n{START}$\",\"role\":\"\",\"from\":\"^Since$\",\"until\":\"^See Former Members\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Inter-American Development Bank : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Inter-American Development Bank"/>
+            <column name="notes" value="Story 14, liens 84-85. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-curia" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_curia'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Cour de justice de l Union europeenne"/>
+            <column name="description" value="Presidents de la Cour de justice et du Tribunal (Level 1) ; les membres sont lus par les parsers FR et BE des institutions de l UE"/>
+            <column name="dataset_name" value="int_pep_curia"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://curia.europa.eu/site/jcms/d2_5093"/>
+            <column name="plugin_id" value="int-pep-curia"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://curia.europa.eu/site/jcms/d2_5093\",\"organ\":\"\",\"class\":\"J\",\"level\":1,\"rules\":[{\"pattern\":\"The current President, {NAME}, was first elected in {START}\",\"role\":\"President of the Court of Justice\"}]},{\"url\":\"https://curia.europa.eu/site/jcms/d2_5094\",\"organ\":\"\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"The current President is {NAME}, who was first elected in {START}\",\"role\":\"President of the General Court\",\"level\":1},{\"pattern\":\"The longest-serving Judge at the General Court is {NAME}, from (?<country>[\\\\p{L} ]+), who was first appointed in {START}\",\"role\":\"Judge at the General Court\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Court of Justice of the European Union : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Court of Justice of the European Union"/>
+            <column name="notes" value="Story 14, liens 88-89. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-ebrd" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ebrd'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Banque europeenne pour la reconstruction et le developpement (BERD)"/>
+            <column name="description" value="Presidente (Level 1), Comite executif, Senior Leadership Group, administrateurs et suppleants (Level 2), ancien President"/>
+            <column name="dataset_name" value="int_pep_ebrd"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership.html"/>
+            <column name="plugin_id" value="int-pep-ebrd"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/president-odile-renaud-basso.html\",\"organ\":\"\",\"class\":\"D\",\"level\":1,\"rules\":[{\"pattern\":\"^(?<name>[^\\\\n]+)\\\\n(?<role>President of the EBRD)$\"}]},{\"url\":\"https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership.html\",\"organ\":\"Governance and leadership\",\"class\":\"D\",\"level\":2,\"hub\":true},{\"url\":\"https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/ebrd-board-of-directors.html\",\"organ\":\"\",\"class\":\"D\",\"level\":2},{\"url\":\"https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/ebrd-executive-committee.html\",\"organ\":\"Executive Committee\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<name>[^\\\\n]+)\\\\n(?<role>President of the EBRD)\\\\nView Details$\",\"level\":1},{\"pattern\":\"^(?<name>[^\\\\n]+)\\\\n(?<role>[^\\\\n]+)\\\\nView Details$\"}]},{\"url\":\"https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/ebrd-senior-leadership-group.html\",\"organ\":\"Senior Leadership Group\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<name>[^\\\\n]+)\\\\n(?<role>[^\\\\n]+)\\\\nView Details$\"}]},{\"url\":\"https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/former-ebrd-president-sir-suma-chakrabarti.html\",\"organ\":\"\",\"class\":\"D\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME} was the \\\\w+ President of the European Bank for Reconstruction and Development\",\"role\":\"Former President of the EBRD\"}]},{\"url\":\"https://www.ebrd.com/home/who-we-are/our-organisation/ebrd-governance-leadership/corporate-governance/administrative-tribunal.html\",\"organ\":\"Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"hub\":true}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) European Bank for Reconstruction and Development : reutilisation avec citation de la source"/>
+            <column name="attribution" value="European Bank for Reconstruction and Development"/>
+            <column name="notes" value="Story 14, liens 94-100. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-unidroit" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_unidroit'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - UNIDROIT"/>
+            <column name="description" value="Secretaire general (Level 1), adjointe et President du Conseil de direction (Level 2), membres du Conseil (Level 3), Tribunal administratif"/>
+            <column name="dataset_name" value="int_pep_unidroit"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.unidroit.org/about-unidroit/secretariat/"/>
+            <column name="plugin_id" value="int-pep-unidroit"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.unidroit.org/about-unidroit/secretariat/\",\"organ\":\"Secretariat\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"^(?<role>Secretary-General)\\\\n{NAME}$\"},{\"pattern\":\"^(?<role>Deputy Secretary-General)\\\\n{NAME}$\",\"level\":2}]},{\"url\":\"https://www.unidroit.org/organs/governing-council/members-of-the-governing-council/\",\"organ\":\"Governing Council\",\"class\":\"H\",\"level\":3,\"rules\":[{\"pattern\":\"^(?<role>President of the Governing Council): {NAME}$\",\"level\":2},{\"pattern\":\"^{NAME} \\\\((?<country>[^/)]+?)(?: / [^)]+)?\\\\)$\",\"role\":\"Member\",\"from\":\"^Members:$\"},{\"pattern\":\"^Member appointed by the General Assembly[^\\\\n]*\\\\n{NAME}\\\\.?$\",\"role\":\"Member\"}]},{\"url\":\"https://www.unidroit.org/administrative-tribunal/\",\"organ\":\"Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME}$\",\"role\":\"Full member\",\"from\":\"^FULL MEMBERS$\",\"until\":\"^SUBSTITUTE MEMBER$\"},{\"pattern\":\"^{NAME}$\",\"role\":\"Substitute member\",\"from\":\"^SUBSTITUTE MEMBER$\",\"until\":\"^AREAS OF WORK$\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) UNIDROIT : reutilisation avec citation de la source"/>
+            <column name="attribution" value="UNIDROIT"/>
+            <column name="notes" value="Story 14, liens 101-103. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-bis" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_bis'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Banque des reglements internationaux (BRI)"/>
+            <column name="description" value="Directeur general (Level 1), direction, President et membres du Conseil d administration, Tribunal administratif (Level 2)"/>
+            <column name="dataset_name" value="int_pep_bis"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.bis.org/about/organisation/management"/>
+            <column name="plugin_id" value="int-pep-bis"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.bis.org/about/organisation/management\",\"organ\":\"\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME}, (?<role>General Manager)$\",\"level\":1},{\"pattern\":\"^{NAME}, (?<role>[^.\\\\n]{5,140})$\"}]},{\"url\":\"https://www.bis.org/about/organisation/board\",\"organ\":\"Board of Directors\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME}\\\\n[^\\\\n]+\\\\nThe BIS chair$\",\"role\":\"Chair of the Board of Directors\"},{\"pattern\":\"^{NAME}, (?<place>[^\\\\n]+)$\",\"role\":\"Member of the Board of Directors\",\"from\":\"^BIS Board Members$\",\"until\":\"^The Board has adopted\"}]},{\"url\":\"https://www.bis.org/about/legal/atbis\",\"organ\":\"Administrative Tribunal (ATBIS)\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<role>President|Vice-president)\\\\n{NAME}(?: PhD)?$\",\"from\":\"^Members of the ATBIS$\",\"until\":\"^Decisions of the ATBIS\"},{\"pattern\":\"^{NAME}(?: PhD)?\\\\n(?<nat>[\\\\p{L} ]+), [^\\\\n]+$\",\"role\":\"Member\",\"from\":\"^Members$\",\"until\":\"^Decisions of the ATBIS\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Bank for International Settlements : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Bank for International Settlements"/>
+            <column name="notes" value="Story 14, liens 104-106. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-commonwealth" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_commonwealth'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Secretariat du Commonwealth"/>
+            <column name="description" value="Secretaire generale (Level 1), secretaires generaux adjoints, secretaire executif du Tribunal (Level 2)"/>
+            <column name="dataset_name" value="int_pep_commonwealth"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://thecommonwealth.org/secretary-general-shirley-botchwey"/>
+            <column name="plugin_id" value="int-pep-commonwealth"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://thecommonwealth.org/secretary-general-shirley-botchwey\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME} is the \\\\w+ Secretary-General of the Commonwealth\",\"role\":\"Secretary-General of the Commonwealth\"},{\"pattern\":\"^(?<role>Deputy Secretary-General \\\\([^)]+\\\\)): {NAME}$\",\"level\":2}]},{\"url\":\"https://thecommonwealth.org/about-us\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"^(?:The )?{NAME} is the current Commonwealth Secretary-General\",\"role\":\"Secretary-General of the Commonwealth\"}]},{\"url\":\"https://thecommonwealth.org/tribunal\",\"organ\":\"Commonwealth Secretariat Arbitral Tribunal (CSAT)\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"the Tribunal’s (?<role>Executive Secretary), {NAME} at \"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Commonwealth Secretariat : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Commonwealth Secretariat"/>
+            <column name="notes" value="Story 14, liens 107-109. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-oif" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_oif'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Organisation internationale de la Francophonie (OIF)"/>
+            <column name="description" value="Secretaire generale (Level 1)"/>
+            <column name="dataset_name" value="int_pep_oif"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.francophonie.org/la-secretaire-generale-de-la-francophonie-83"/>
+            <column name="plugin_id" value="int-pep-oif"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.francophonie.org/la-secretaire-generale-de-la-francophonie-83\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"^La Secrétaire générale de la Francophonie\\\\n{NAME}$\",\"role\":\"Secretary General of La Francophonie\"},{\"pattern\":\"^Le Secrétaire général de la Francophonie\\\\n{NAME}$\",\"role\":\"Secretary General of La Francophonie\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Organisation internationale de la Francophonie : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Organisation internationale de la Francophonie"/>
+            <column name="notes" value="Story 14, liens 110. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-nib" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_nib'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Banque nordique d investissement (NIB)"/>
+            <column name="description" value="President (Level 1), Comite executif, administrateurs et suppleants (Level 2)"/>
+            <column name="dataset_name" value="int_pep_nib"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.nib.int/about/president/"/>
+            <column name="plugin_id" value="int-pep-nib"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.nib.int/about/president/\",\"organ\":\"\",\"class\":\"D\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\) took up his position as (?<role>President and Chief Executive Officer)[^\\\\n]*? on {START}\"},{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\) took up her position as (?<role>President and Chief Executive Officer)[^\\\\n]*? on {START}\"}]},{\"url\":\"https://www.nib.int/about/executive-committee\",\"organ\":\"Executive Committee\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME}\\\\n(?=(?<role>[^\\\\n]+)$)\",\"from\":\"^Members$\",\"until\":\"^Image bank$\"}]},{\"url\":\"https://www.nib.int/about/board-of-directors\",\"organ\":\"Board of Directors\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<country>Denmark|Estonia|Finland|Iceland|Latvia|Lithuania|Norway|Sweden)\\\\n{NAME}$\",\"role\":\"Director\",\"from\":\"^Members$\",\"until\":\"^Documents$\"},{\"pattern\":\"^{NAME}\\\\n(?<role>Chair of the Board|Deputy Chair of the Board)$\",\"from\":\"^Members$\",\"until\":\"^Documents$\"},{\"pattern\":\"^{NAME}\\\\nAlternate$\",\"role\":\"Alternate Director\",\"from\":\"^Members$\",\"until\":\"^Documents$\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Nordic Investment Bank : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Nordic Investment Bank"/>
+            <column name="notes" value="Story 14, liens 111-113. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-opecfund" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_opecfund'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Fonds OPEP pour le developpement international"/>
+            <column name="description" value="President, vice-presidente et juges du Tribunal administratif (Level 2)"/>
+            <column name="dataset_name" value="int_pep_opecfund"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://opecfund.org/who-we-are/accountability/administrative-tribunal/about-the-tribunal"/>
+            <column name="plugin_id" value="int-pep-opecfund"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://opecfund.org/who-we-are/accountability/administrative-tribunal/about-the-tribunal\",\"organ\":\"Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"hub\":true},{\"url\":\"https://opecfund.org/who-we-are/accountability/administrative-tribunal/judges\",\"organ\":\"Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<role>President|Vice President)\\\\n{NAME} \\\\((?<country>[^)]+)\\\\)$\"},{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\)$\",\"role\":\"Judge\",\"from\":\"^Judges\\\\n(?=Dr|Judge|Mr|Ms)\",\"until\":\"^Documents$\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) OPEC Fund for International Development : reutilisation avec citation de la source"/>
+            <column name="attribution" value="OPEC Fund for International Development"/>
+            <column name="notes" value="Story 14, liens 114, plus la page des juges liee depuis cette page. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-un" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_un'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Organisation des Nations unies"/>
+            <column name="description" value="Secretaire general et vice-secretaire generale (Level 1), juges du Tribunal du contentieux (UNDT) et du Tribunal d appel (UNAT) (Level 2)"/>
+            <column name="dataset_name" value="int_pep_un"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.un.org/sg/en"/>
+            <column name="plugin_id" value="int-pep-un"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.un.org/sg/en\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME}, United Nations (?<role>Secretary-General)$\"}]},{\"url\":\"https://www.un.org/sg/en/dsg/about-the-deputy-secretary-general\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"The current (?<role>Deputy Secretary-General) is {NAME}, of (?<country>[\\\\p{L} ]+)\\\\. She took office in {START}\"},{\"pattern\":\"The current (?<role>Deputy Secretary-General) is {NAME}, of (?<country>[\\\\p{L} ]+)\\\\. He took office in {START}\"}]},{\"url\":\"https://www.un.org/en/internaljustice/undt/judges.shtml\",\"organ\":\"United Nations Dispute Tribunal (UNDT)\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\)$\",\"role\":\"Judge\"}]},{\"url\":\"https://www.un.org/en/internaljustice/unat/judges.shtml\",\"organ\":\"United Nations Appeals Tribunal (UNAT)\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME}, (?<role>President|First Vice-President|Second Vice-President|Judge) \\\\((?<country>[^)]+)\\\\)$\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) United Nations : reutilisation avec citation de la source"/>
+            <column name="attribution" value="United Nations"/>
+            <column name="notes" value="Story 14, liens 115-118. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-ilo" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ilo'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Organisation internationale du travail (OIT)"/>
+            <column name="description" value="Directeur general (Level 1), juges du Tribunal administratif (Level 2)"/>
+            <column name="dataset_name" value="int_pep_ilo"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.ilo.org/about-ilo/ilo-director-general"/>
+            <column name="plugin_id" value="int-pep-ilo"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.ilo.org/about-ilo/ilo-director-general\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME} was (?:re-)?elected as the ILO’s \\\\w+ (?<role>Director-General)\"}]},{\"url\":\"https://www.ilo.org/resource/other/composition-tribunal\",\"organ\":\"ILO Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\), (?<role>President|Vice-President)$\"},{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\)$\",\"role\":\"Judge\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) International Labour Organization : reutilisation avec citation de la source"/>
+            <column name="attribution" value="International Labour Organization"/>
+            <column name="notes" value="Story 14, liens 119-120. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-worldbank" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_worldbank'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Groupe de la Banque mondiale"/>
+            <column name="description" value="President (Level 1), direction, administrateurs et suppleants (PDF), Tribunal administratif (Level 2)"/>
+            <column name="dataset_name" value="int_pep_worldbank"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.worldbank.org/ext/en/who-we-are/leadership"/>
+            <column name="plugin_id" value="int-pep-worldbank"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.worldbank.org/ext/en/who-we-are/leadership/ajay-banga\",\"organ\":\"\",\"class\":\"D\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME} is the (?<role>President of the World Bank Group)\"}]},{\"url\":\"https://www.worldbank.org/ext/en/who-we-are/leadership\",\"organ\":\"\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME} is the \\\\w+ (?<role>President of the World Bank Group)\",\"level\":1},{\"pattern\":\"^{NAME}\\\\n(?<inst>World Bank Group|World Bank|IFC|MIGA|ICSID|IDA)\\\\n(?<role>[^\\\\n]+)$\"}]},{\"url\":\"https://www.worldbank.org/ext/en/who-we-are/board-of-directors\",\"organ\":\"Board of Executive Directors\",\"class\":\"D\",\"level\":2,\"hub\":true},{\"url\":\"https://tribunal.worldbank.org/current-composition\",\"organ\":\"World Bank Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\)$\",\"role\":\"President\",\"from\":\"^President$\",\"until\":\"^Vice Presidents$\"},{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\)$\",\"role\":\"Vice-President\",\"from\":\"^Vice Presidents$\",\"until\":\"^Judges$\"},{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\)$\",\"role\":\"Judge\",\"from\":\"^Judges$\"}]},{\"url\":\"https://thedocs.worldbank.org/en/doc/bb59d0763541241f684b8e784ea9aa07-0330032021/original/BankExecutiveDirectors.pdf\",\"organ\":\"Board of Executive Directors (IBRD, IFC, IDA)\",\"class\":\"D\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<name>(?:\\\\p{Lu}[\\\\p{Ll}\\\\p{M}.’'-]+ )+[\\\\p{Lu}\\\\p{M}’'-]{2,}(?: [\\\\p{Lu}\\\\p{M}’'-]{2,})*) (?:VACANT|(?:\\\\p{Lu}[\\\\p{Ll}\\\\p{M}.’'-]+ )+[\\\\p{Lu}\\\\p{M}’'-]{2,}(?: [\\\\p{Lu}\\\\p{M}’'-]{2,})*) (?<country>[^\\\\n]+)$\",\"role\":\"Executive Director\",\"until\":\"^Executive Director: Alternate Executive Director: Elected by\"},{\"pattern\":\"^(?:\\\\p{Lu}[\\\\p{Ll}\\\\p{M}.’'-]+ )+[\\\\p{Lu}\\\\p{M}’'-]{2,}(?: [\\\\p{Lu}\\\\p{M}’'-]{2,})* (?<name>(?:\\\\p{Lu}[\\\\p{Ll}\\\\p{M}.’'-]+ )+[\\\\p{Lu}\\\\p{M}’'-]{2,}(?: [\\\\p{Lu}\\\\p{M}’'-]{2,})*) (?<country>[^\\\\n]+)$\",\"role\":\"Alternate Executive Director\",\"until\":\"^Executive Director: Alternate Executive Director: Elected by\"},{\"pattern\":\"^{NAME}\\\\n\\\\((?<country>[^\\\\n]+)\\\\)\\\\n(?=[^\\\\n(]+\\\\n\\\\()\",\"role\":\"Executive Director\",\"from\":\"^Executive Director: Alternate Executive Director: Elected by\"},{\"pattern\":\"^[^\\\\n(]+\\\\n\\\\([^\\\\n]+\\\\)\\\\n{NAME}\\\\n\\\\((?<country>[^\\\\n]+)\\\\)$\",\"role\":\"Alternate Executive Director\",\"from\":\"^Executive Director: Alternate Executive Director: Elected by\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) World Bank Group : reutilisation avec citation de la source"/>
+            <column name="attribution" value="World Bank Group"/>
+            <column name="notes" value="Story 14, liens 125-128, plus le PDF des administrateurs lie depuis la page du Conseil. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-unrwa" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_unrwa'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - UNRWA"/>
+            <column name="description" value="Commissaire general (Level 1), adjoints, juges du Tribunal du contentieux (Level 2)"/>
+            <column name="dataset_name" value="int_pep_unrwa"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.unrwa.org/who-we-are/our-leadership"/>
+            <column name="plugin_id" value="int-pep-unrwa"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.unrwa.org/who-we-are/our-leadership\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME}, UNRWA (?<role>Commissioner-General(?: ad interim)?)$\"},{\"pattern\":\"^{NAME}, UNRWA (?<role>Deputy Commissioner-General \\\\([^)]+\\\\))$\",\"level\":2}]},{\"url\":\"https://www.unrwa.org/unrwa-dispute-tribunal\",\"organ\":\"UNRWA Dispute Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME}, (?<role>presiding)$\"},{\"pattern\":\"^{NAME} \\\\((?<role>ad litem)\\\\)$\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) United Nations Relief and Works Agency : reutilisation avec citation de la source"/>
+            <column name="attribution" value="United Nations Relief and Works Agency"/>
+            <column name="notes" value="Story 14, liens 129-130. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-oecd" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_oecd'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Organisation de cooperation et de developpement economiques (OCDE)"/>
+            <column name="description" value="Secretaire general et anciens SG avec dates (Level 1), secretaires generaux adjoints et anciens (Level 2), Tribunal administratif"/>
+            <column name="dataset_name" value="int_pep_oecd"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.oecd.org/en/about/organisational-structure/list-of-oecd-secretaries-general-and-deputies-since-1961.html"/>
+            <column name="plugin_id" value="int-pep-oecd"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.oecd.org/en/about/secretary-general.html\",\"organ\":\"Secretary-General\",\"class\":\"H\",\"level\":1,\"hub\":true},{\"url\":\"https://www.oecd.org/en/about/organisational-structure/list-of-oecd-secretaries-general-and-deputies-since-1961.html\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME} - (?<role>Secretary-General)\\\\n(?<country>[^\\\\n]+)\\\\nSince (?<start>\\\\d{2}/\\\\d{4})$\"},{\"pattern\":\"^{NAME} - (?<role>Deputy Secretary-General)\\\\n(?<country>[^\\\\n]+)\\\\nSince (?<start>\\\\d{2}/\\\\d{4})$\",\"level\":2},{\"pattern\":\"^{NAME}\\\\n(?<country>[^\\\\n]+)\\\\n(?<start>\\\\d{2}/\\\\d{4}) - (?<end>\\\\d{2}/\\\\d{4})$\",\"role\":\"Secretary-General\",\"ended\":true,\"from\":\"^Former Secretaries-General$\",\"until\":\"^Former Deputy Secretaries-General$\"},{\"pattern\":\"^{NAME}\\\\n(?<country>[^\\\\n]+)\\\\n(?<start>\\\\d{2}/\\\\d{4}) - (?<end>\\\\d{2}/\\\\d{4})$\",\"role\":\"Deputy Secretary-General\",\"ended\":true,\"level\":2,\"from\":\"^Former Deputy Secretaries-General$\"}]},{\"url\":\"https://www.oecd.org/en/about/administrative-tribunal.html\",\"organ\":\"OECD Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME}\\\\n(?:[^\\\\n]*\\\\n){0,3}?Nationality: (?<country>[^\\\\n]+)$\",\"role\":\"Chairman\",\"from\":\"^Chairman$\",\"until\":\"^Judges$\"},{\"pattern\":\"^{NAME}\\\\n(?:[^\\\\n]*\\\\n){0,3}?Nationality: (?<country>[^\\\\n]+)$\",\"role\":\"Judge\",\"from\":\"^Judges$\",\"until\":\"^Deputies$\"},{\"pattern\":\"^{NAME}\\\\n(?:[^\\\\n]*\\\\n){0,3}?Nationality: (?<country>[^\\\\n]+)$\",\"role\":\"Deputy judge\",\"from\":\"^Deputies$\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) OECD : reutilisation avec citation de la source"/>
+            <column name="attribution" value="OECD"/>
+            <column name="notes" value="Story 14, liens 131-133 (page du SG : hub, son nom est dans la liste). Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-esa" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_esa'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Agence spatiale europeenne (ESA)"/>
+            <column name="description" value="Greffe et juges du Tribunal administratif (Level 2) ; la page de la direction de la story repond 404"/>
+            <column name="dataset_name" value="int_pep_esa"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.esa.int/about-us/who-we-are/governance/administrative-tribunal"/>
+            <column name="plugin_id" value="int-pep-esa"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.esa.int/about-us/who-we-are/leadership-and-people/esa-leadership\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME}\\\\n(?<role>ESA Director General|Director General)$\"}]},{\"url\":\"https://www.esa.int/about-us/who-we-are/governance/administrative-tribunal\",\"organ\":\"ESA Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<role>Registrar|Deputy Registrar): {NAME}(?: \\\\([^)]*\\\\))?$\"},{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\) – mandate until (?<until>[\\\\d.]+) – (?<role>Chair|Vice-chair)$\"},{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\) – mandate until (?<until>[\\\\d.]+)$\",\"role\":\"Judge\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) European Space Agency : reutilisation avec citation de la source"/>
+            <column name="attribution" value="European Space Agency"/>
+            <column name="notes" value="Story 14, liens 137-138. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-ecmwf" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ecmwf'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Centre europeen pour les previsions meteorologiques a moyen terme (CEPMMT)"/>
+            <column name="description" value="Directeur general (Level 1), President et vice-presidente du Conseil (Level 2)"/>
+            <column name="dataset_name" value="int_pep_ecmwf"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.ecmwf.int/en/about/who-we-are/governance"/>
+            <column name="plugin_id" value="int-pep-ecmwf"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.ecmwf.int/en/about/who-we-are/governance\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"The current (?<role>Director-General) is {NAME}\\\\.\"}]},{\"url\":\"https://www.ecmwf.int/en/about/who-we-are/governance/council\",\"organ\":\"ECMWF Council\",\"class\":\"H\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<role>President|Vice-President)\\\\n{NAME}, (?<country>[^\\\\n]+)$\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) ECMWF : reutilisation avec citation de la source"/>
+            <column name="attribution" value="ECMWF"/>
+            <column name="notes" value="Story 14, liens 139-140. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-eumetsat" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_eumetsat'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - EUMETSAT"/>
+            <column name="description" value="Presidence du Conseil (Level 2) et des comites consultatifs (Level 3), Commission de recours (Level 2) ; page de la direction sans noms (hub)"/>
+            <column name="dataset_name" value="int_pep_eumetsat"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.eumetsat.int/who-we-are/governance"/>
+            <column name="plugin_id" value="int-pep-eumetsat"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.eumetsat.int/who-we-are/management\",\"organ\":\"Management\",\"class\":\"H\",\"level\":1,\"hub\":true},{\"url\":\"https://www.eumetsat.int/who-we-are/governance\",\"organ\":\"\",\"class\":\"H\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<role>Chairperson|Vice-Chairperson)\\\\n{NAME}\\\\n(?<country>[^\\\\n]+)\\\\n(?<start>[\\\\d.]+) - \",\"until\":\"^Policy Advisory Committee \\\\(PAC\\\\) Leaders$\"},{\"pattern\":\"^(?<section>[^\\\\n]+?) Leaders\\\\n(?:[^\\\\n]*\\\\n)*?(?<role>Chairperson)\\\\n{NAME}\\\\n(?<country>[^\\\\n]+)\\\\n(?<start>[\\\\d.]+) - \",\"level\":3,\"from\":\"^Policy Advisory Committee \\\\(PAC\\\\) Leaders$\"},{\"pattern\":\"^(?<role>Vice-Chairperson)\\\\n{NAME}\\\\n(?<country>[^\\\\n]+)\\\\n(?<start>[\\\\d.]+) - \",\"level\":3,\"from\":\"^Policy Advisory Committee \\\\(PAC\\\\) Leaders$\"}]},{\"url\":\"https://www.eumetsat.int/legal-framework/eumetsat-appeals-board\",\"organ\":\"EUMETSAT Appeals Board\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME}\\\\((?<country>[^)]+?) national\\\\), (?<role>Chair|Member)\\\\.\",\"from\":\"current Members are:\",\"until\":\"current Deputy Members are:\"},{\"pattern\":\"^{NAME}\\\\((?<country>[^)]+?) national\\\\), \",\"role\":\"Deputy Member\",\"from\":\"current Deputy Members are:\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) EUMETSAT : reutilisation avec citation de la source"/>
+            <column name="attribution" value="EUMETSAT"/>
+            <column name="notes" value="Story 14, liens 141-143. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-hcch" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_hcch'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Conference de La Haye de droit international prive (HCCH)"/>
+            <column name="description" value="Secretaire general (Level 1), Secretaire generale adjointe et premiers secretaires (Level 2)"/>
+            <column name="dataset_name" value="int_pep_hcch"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.hcch.net/en/governance/team-of-the-permanent-bureau"/>
+            <column name="plugin_id" value="int-pep-hcch"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.hcch.net/en/governance/team-of-the-permanent-bureau/christophe-bernasconi\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME} has served as (?<role>Secretary General) of the HCCH since {START}\"}]},{\"url\":\"https://www.hcch.net/en/governance/team-of-the-permanent-bureau\",\"organ\":\"Permanent Bureau\",\"class\":\"H\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME}, (?<role>Secretary General)$\",\"level\":1},{\"pattern\":\"^{NAME}, (?<role>Deputy Secretary General|First Secretary)$\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Hague Conference on Private International Law : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Hague Conference on Private International Law"/>
+            <column name="notes" value="Story 14, liens 144-145. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="169-register-int-pep-otif" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_otif'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Organisation intergouvernementale pour les transports internationaux ferroviaires (OTIF)"/>
+            <column name="description" value="Secretaire general (Level 1)"/>
+            <column name="dataset_name" value="int_pep_otif"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://otif.org/en/?page_id=69"/>
+            <column name="plugin_id" value="int-pep-otif"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://otif.org/en/?page_id=69\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"The (?<role>Secretary General) is {NAME}\\\\.$\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) OTIF : reutilisation avec citation de la source"/>
+            <column name="attribution" value="OTIF"/>
+            <column name="notes" value="Story 14, liens 146. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <!-- MES (Story 14, liens 91 a 93) : profil du directeur general, organigramme de la page « About us » et profil de
+         l'ancien directeur general, ajoutes aux pages d'int-pep-esm (changeSet 164 inchange). -->
+    <changeSet id="169-int-pep-esm-story14-pages" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_esm'</sqlCheck>
+        </preConditions>
+        <update tableName="parser">
+            <column name="parameters"><![CDATA[{"delayMs":"500","pages":"[{\"url\":\"https://www.esm.europa.eu/about-us/governance\",\"organ\":\"Governance\",\"class\":\"H / D\",\"level\":1,\"hub\":true},{\"url\":\"https://www.esm.europa.eu/about-us/governance#boardofgovernors\",\"organ\":\"Board of Governors\",\"class\":\"H / D\",\"level\":1},{\"url\":\"https://www.esm.europa.eu/about-us/governance#boardofdirectors\",\"organ\":\"Board of Directors\",\"class\":\"H / D\",\"level\":2},{\"url\":\"https://www.esm.europa.eu/about-us/governance#boardofauditors\",\"organ\":\"Board of Auditors\",\"class\":\"H / D\",\"level\":2},{\"url\":\"https://www.esm.europa.eu/profile/pierre-gramegna\",\"organ\":\"\",\"class\":\"D\",\"level\":1},{\"url\":\"https://www.esm.europa.eu/about-us\",\"organ\":\"Management\",\"class\":\"D\",\"level\":2},{\"url\":\"https://www.esm.europa.eu/profile/klaus-regling\",\"organ\":\"\",\"class\":\"D\",\"level\":1}]"}]]></column>
+            <where>dataset_name = 'int_pep_esm'</where>
+        </update>
+    </changeSet>
+</databaseChangeLog>

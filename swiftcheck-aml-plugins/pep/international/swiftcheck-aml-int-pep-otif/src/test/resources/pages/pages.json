@@ -1,0 +1,5 @@
+[
+ {"url": "https://otif.org/en/?page_id=69", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "The (?<role>Secretary General) is {NAME}\\.$"}
+ ]}
+]

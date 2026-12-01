@@ -35,5 +35,6 @@
     <include file="db/changelog/changes/166-register-int-pep-nato.xml"/>
     <include file="db/changelog/changes/167-register-int-pep-banks.xml"/>
     <include file="db/changelog/changes/168-register-de-pep-generalbundesanwalt.xml"/>
+    <include file="db/changelog/changes/169-register-int-pep-story14.xml"/>
 
 </databaseChangeLog>

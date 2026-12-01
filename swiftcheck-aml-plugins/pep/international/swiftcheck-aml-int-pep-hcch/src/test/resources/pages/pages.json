@@ -1,0 +1,9 @@
+[
+ {"url": "https://www.hcch.net/en/governance/team-of-the-permanent-bureau/christophe-bernasconi", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "^{NAME} has served as (?<role>Secretary General) of the HCCH since {START}"}
+ ]},
+ {"url": "https://www.hcch.net/en/governance/team-of-the-permanent-bureau", "organ": "Permanent Bureau", "class": "H", "level": 2, "rules": [
+  {"pattern": "^{NAME}, (?<role>Secretary General)$", "level": 1},
+  {"pattern": "^{NAME}, (?<role>Deputy Secretary General|First Secretary)$"}
+ ]}
+]

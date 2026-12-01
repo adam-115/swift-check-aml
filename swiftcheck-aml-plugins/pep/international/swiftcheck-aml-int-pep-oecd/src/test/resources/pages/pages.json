@@ -1,0 +1,14 @@
+[
+ {"url": "https://www.oecd.org/en/about/secretary-general.html", "organ": "Secretary-General", "class": "H", "level": 1, "hub": true},
+ {"url": "https://www.oecd.org/en/about/organisational-structure/list-of-oecd-secretaries-general-and-deputies-since-1961.html", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "^{NAME} - (?<role>Secretary-General)\\n(?<country>[^\\n]+)\\nSince (?<start>\\d{2}/\\d{4})$"},
+  {"pattern": "^{NAME} - (?<role>Deputy Secretary-General)\\n(?<country>[^\\n]+)\\nSince (?<start>\\d{2}/\\d{4})$", "level": 2},
+  {"pattern": "^{NAME}\\n(?<country>[^\\n]+)\\n(?<start>\\d{2}/\\d{4}) - (?<end>\\d{2}/\\d{4})$", "role": "Secretary-General", "ended": true, "from": "^Former Secretaries-General$", "until": "^Former Deputy Secretaries-General$"},
+  {"pattern": "^{NAME}\\n(?<country>[^\\n]+)\\n(?<start>\\d{2}/\\d{4}) - (?<end>\\d{2}/\\d{4})$", "role": "Deputy Secretary-General", "ended": true, "level": 2, "from": "^Former Deputy Secretaries-General$"}
+ ]},
+ {"url": "https://www.oecd.org/en/about/administrative-tribunal.html", "organ": "OECD Administrative Tribunal", "class": "J", "level": 2, "rules": [
+  {"pattern": "^{NAME}\\n(?:[^\\n]*\\n){0,3}?Nationality: (?<country>[^\\n]+)$", "role": "Chairman", "from": "^Chairman$", "until": "^Judges$"},
+  {"pattern": "^{NAME}\\n(?:[^\\n]*\\n){0,3}?Nationality: (?<country>[^\\n]+)$", "role": "Judge", "from": "^Judges$", "until": "^Deputies$"},
+  {"pattern": "^{NAME}\\n(?:[^\\n]*\\n){0,3}?Nationality: (?<country>[^\\n]+)$", "role": "Deputy judge", "from": "^Deputies$"}
+ ]}
+]

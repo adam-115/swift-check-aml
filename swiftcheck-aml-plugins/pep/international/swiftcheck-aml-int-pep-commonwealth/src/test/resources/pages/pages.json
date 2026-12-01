@@ -1,0 +1,12 @@
+[
+ {"url": "https://thecommonwealth.org/secretary-general-shirley-botchwey", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "^{NAME} is the \\w+ Secretary-General of the Commonwealth", "role": "Secretary-General of the Commonwealth"},
+  {"pattern": "^(?<role>Deputy Secretary-General \\([^)]+\\)): {NAME}$", "level": 2}
+ ]},
+ {"url": "https://thecommonwealth.org/about-us", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "^(?:The )?{NAME} is the current Commonwealth Secretary-General", "role": "Secretary-General of the Commonwealth"}
+ ]},
+ {"url": "https://thecommonwealth.org/tribunal", "organ": "Commonwealth Secretariat Arbitral Tribunal (CSAT)", "class": "J", "level": 2, "rules": [
+  {"pattern": "the Tribunal’s (?<role>Executive Secretary), {NAME} at "}
+ ]}
+]

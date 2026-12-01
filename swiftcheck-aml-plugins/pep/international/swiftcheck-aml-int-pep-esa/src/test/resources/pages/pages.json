@@ -1,0 +1,10 @@
+[
+ {"url": "https://www.esa.int/about-us/who-we-are/leadership-and-people/esa-leadership", "organ": "", "class": "H", "level": 1, "rules": [
+  {"pattern": "^{NAME}\\n(?<role>ESA Director General|Director General)$"}
+ ]},
+ {"url": "https://www.esa.int/about-us/who-we-are/governance/administrative-tribunal", "organ": "ESA Administrative Tribunal", "class": "J", "level": 2, "rules": [
+  {"pattern": "^(?<role>Registrar|Deputy Registrar): {NAME}(?: \\([^)]*\\))?$"},
+  {"pattern": "^{NAME} \\((?<country>[^)]+)\\) – mandate until (?<until>[\\d.]+) – (?<role>Chair|Vice-chair)$"},
+  {"pattern": "^{NAME} \\((?<country>[^)]+)\\) – mandate until (?<until>[\\d.]+)$", "role": "Judge"}
+ ]}
+]

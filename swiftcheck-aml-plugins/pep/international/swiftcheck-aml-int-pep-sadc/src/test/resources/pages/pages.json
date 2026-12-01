@@ -1,0 +1,10 @@
+[
+ {"url": "https://www.sadc.int/sadc-chairperson", "organ": "", "class": "G", "level": 1, "rules": [
+  {"pattern": "^(?<country>[^\\n]+)\\n(?<name>[^\\n]+)\\n(?<role>(?:Incoming |Outgoing )?Chairperson of (?:SADC|Organ))$"}
+ ]},
+ {"url": "https://www.sadc.int/services-and-centres/sadc-administrative-tribunal-sadcat", "organ": "SADC Administrative Tribunal (SADCAT)", "class": "J", "level": 2, "rules": [
+  {"pattern": "^(?<role>Judge President|Vice President)- {NAME}(?:,| a | serves)", "until": "^SADCAT JUDGES"},
+  {"pattern": "^{NAME}(?:,| a Judge| serves)", "role": "Judge", "until": "^SADCAT JUDGES"}
+ ]},
+ {"url": "https://www.sadc.int/directorates-and-units", "organ": "SADC Secretariat directorates and units", "class": "H", "level": 4, "hub": true}
+]

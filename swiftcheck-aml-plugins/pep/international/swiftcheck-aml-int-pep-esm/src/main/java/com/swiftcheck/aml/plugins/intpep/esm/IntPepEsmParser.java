@@ -43,12 +43,72 @@ public class IntPepEsmParser extends IntlPepParser {
 
     @Override
     protected List<Member> extract(Page page) {
+        String url = page.spec().fetchUrl();
+        if (url.contains("/profile/")) {
+            return profile(lines(page));
+        }
+        if (url.endsWith("/about-us")) {
+            return organisationChart(lines(page));
+        }
         String heading = SECTIONS.get(page.spec().fragment().toLowerCase(Locale.ROOT));
         if (heading == null) {
             return List.of();
         }
         Element table = tableAfter(page, heading);
         return table == null ? List.of() : members(table);
+    }
+
+    /** Lignes non vides du contenu de la page (un saut par paragraphe, titre ou cellule). */
+    static List<String> lines(Page page) {
+        Element body = page.doc().body().clone();
+        body.select("script, style, noscript, header, footer, nav").remove();
+        body.select("br").after("\n");
+        body.select("p, div, li, h1, h2, h3, h4, h5, h6, tr, td, th, span").after("\n");
+        List<String> out = new ArrayList<>();
+        for (String l : body.wholeText().split("\\R")) {
+            String t = Names.clean(l);
+            if (!t.isEmpty()) {
+                out.add(t);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Page de profil (Story 14, liens 91 et 93) : le nom, puis la fonction (« Managing Director », ou « Managing
+     * Director (2012 - 2022) » pour un ancien titulaire, écrit « Former Managing Director (2012 - 2022) »).
+     */
+    static List<Member> profile(List<String> lines) {
+        for (int i = 0; i + 1 < lines.size(); i++) {
+            String role = lines.get(i + 1);
+            if (Names.looksLikePerson(lines.get(i)) && role.startsWith("Managing Director")) {
+                String r = role.matches("Managing Director \\(\\d{4}\\s*-\\s*\\d{4}\\)") ? "Former " + role : "Managing Director";
+                return List.of(new Member(lines.get(i), r, null, null, null, 1));
+            }
+        }
+        return List.of();
+    }
+
+    /**
+     * Organigramme de la page « About us » (Story 14, lien 92) : après « ESM organisation chart », la fonction puis le
+     * titulaire, ligne après ligne (direction : Level 2).
+     */
+    static List<Member> organisationChart(List<String> lines) {
+        List<Member> out = new ArrayList<>();
+        int start = lines.indexOf("ESM organisation chart");
+        if (start < 0) {
+            return out;
+        }
+        for (int i = start + 1; i + 1 < lines.size(); i++) {
+            String role = lines.get(i);
+            String name = lines.get(i + 1);
+            if (!Names.looksLikePerson(role) && Names.looksLikePerson(name) && role.length() < 80) {
+                Integer level = role.equals("Managing Director") ? 1 : 2;
+                out.add(new Member(name, role, null, null, null, level));
+                i++;
+            }
+        }
+        return out;
     }
 
     /**

@@ -1,0 +1,9 @@
+[
+ {"url": "https://www.iadb.org/en/who-we-are/how-we-are-organized/management-biographies", "organ": "", "class": "D", "level": 2, "rules": [
+  {"pattern": "^(?<role>President)\\n(?<name>[^\\n]+)$", "level": 1, "from": "^Name and Biography$", "until": "^The Office of Institutional Integrity"},
+  {"pattern": "^(?<role>[^\\n]+)\\n(?<name>[^\\n]+)$", "from": "^Name and Biography$", "until": "^The Office of Institutional Integrity"}
+ ]},
+ {"url": "https://www.iadb.org/en/who-we-are/transparency/administrative-tribunal", "organ": "Administrative Tribunal", "class": "J", "level": 2, "rules": [
+  {"pattern": "^(?<name>[^\\n]+?)(?: \\((?<role>President|Vice-president|Executive Secretary)\\))?\\n(?<country>[^\\n]+)\\n{START}$", "role": "", "from": "^Since$", "until": "^See Former Members"}
+ ]}
+]
