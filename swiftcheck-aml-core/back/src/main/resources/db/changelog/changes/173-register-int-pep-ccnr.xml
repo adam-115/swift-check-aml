@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Story 14.H : Commission centrale pour la navigation du Rhin (CCNR), lien 147 de la story (accueil, suivi comme hub).
+      Les juges, juges suppleants et la greffiere sont lus par regles sur la page de la Chambre des appels ; le comite de
+      direction du Secretariat (Secretaire general, adjoint, Ingenieur en chef) dans le PDF « Composition du
+      Secretariat » lie depuis la page du Secretariat (son adresse contient le mois de publication : une nouvelle
+      version donnera SOURCE_BROKEN jusqu'a la mise a jour du parametre). Le president de la reunion pleniere n'est nomme
+      sur aucune page.
+    -->
+    <changeSet id="173-register-int-pep-ccnr" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_ccnr'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Commission centrale pour la navigation du Rhin (CCNR)"/>
+            <column name="description" value="Juges, juges suppleants et greffiere de la Chambre des appels (Classe J, Level 2) ; Secretaire general (Level 1), adjoint et Ingenieur en chef (Level 2)"/>
+            <column name="dataset_name" value="int_pep_ccnr"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.ccr-zkr.org/"/>
+            <column name="plugin_id" value="int-pep-ccnr"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.ccr-zkr.org/\",\"organ\":\"\",\"class\":\"H\",\"level\":4,\"hub\":true},{\"url\":\"https://www.ccr-zkr.org/chambre-des-appels\",\"organ\":\"Chamber of Appeal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME}\\\\nPrésident$\",\"role\":\"President\",\"from\":\"^Les juges$\",\"until\":\"^Mode de saisine\"},{\"pattern\":\"^{NAME}\\\\nVice-président$\",\"role\":\"Vice-President\",\"from\":\"^Les juges$\",\"until\":\"^Mode de saisine\"},{\"pattern\":\"^{NAME}\\\\nJuge$\",\"role\":\"Judge\",\"from\":\"^Les juges$\",\"until\":\"^Mode de saisine\"},{\"pattern\":\"^{NAME}\\\\nJuge suppléante?$\",\"role\":\"Alternate Judge\",\"from\":\"^Les juges$\",\"until\":\"^Mode de saisine\"},{\"pattern\":\"^{NAME}\\\\nGreffière?$\",\"role\":\"Registrar\",\"from\":\"^Le greffe$\",\"until\":\"^Mode de saisine\"}]},{\"url\":\"https://www.ccr-zkr.org/secretariat\",\"organ\":\"Secretariat\",\"class\":\"H\",\"level\":2,\"hub\":true},{\"url\":\"https://www.ccr-zkr.org/sites/default/files/2026-05/composition_secretariat_fr.pdf\",\"organ\":\"Secretariat\",\"class\":\"H\",\"level\":2,\"rules\":[{\"pattern\":\"^Secrétaire Générale? : {NAME}$\",\"role\":\"Secretary General\",\"level\":1},{\"pattern\":\"^Secrétaire Générale? Adjointe? : {NAME}$\",\"role\":\"Deputy Secretary General\"},{\"pattern\":\"^Ingénieure? en Chef : {NAME}$\",\"role\":\"Chief Engineer\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) CCNR : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Commission centrale pour la navigation du Rhin (CCNR)"/>
+            <column name="notes" value="Story 14, lien 147, plus la page de la Chambre des appels et le PDF de composition du Secretariat. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

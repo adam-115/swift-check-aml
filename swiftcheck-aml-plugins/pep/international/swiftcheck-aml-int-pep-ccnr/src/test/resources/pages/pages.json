@@ -1,0 +1,16 @@
+[
+ {"url": "https://www.ccr-zkr.org/", "organ": "", "class": "H", "level": 4, "hub": true},
+ {"url": "https://www.ccr-zkr.org/chambre-des-appels", "organ": "Chamber of Appeal", "class": "J", "level": 2, "rules": [
+  {"pattern": "^{NAME}\\nPrésident$", "role": "President", "from": "^Les juges$", "until": "^Mode de saisine"},
+  {"pattern": "^{NAME}\\nVice-président$", "role": "Vice-President", "from": "^Les juges$", "until": "^Mode de saisine"},
+  {"pattern": "^{NAME}\\nJuge$", "role": "Judge", "from": "^Les juges$", "until": "^Mode de saisine"},
+  {"pattern": "^{NAME}\\nJuge suppléante?$", "role": "Alternate Judge", "from": "^Les juges$", "until": "^Mode de saisine"},
+  {"pattern": "^{NAME}\\nGreffière?$", "role": "Registrar", "from": "^Le greffe$", "until": "^Mode de saisine"}
+ ]},
+ {"url": "https://www.ccr-zkr.org/secretariat", "organ": "Secretariat", "class": "H", "level": 2, "hub": true},
+ {"url": "https://www.ccr-zkr.org/sites/default/files/2026-05/composition_secretariat_fr.pdf", "organ": "Secretariat", "class": "H", "level": 2, "rules": [
+  {"pattern": "^Secrétaire Générale? : {NAME}$", "role": "Secretary General", "level": 1},
+  {"pattern": "^Secrétaire Générale? Adjointe? : {NAME}$", "role": "Deputy Secretary General"},
+  {"pattern": "^Ingénieure? en Chef : {NAME}$", "role": "Chief Engineer"}
+ ]}
+]

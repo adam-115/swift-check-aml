@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Story 14.I : la page de direction de l'ESA donnee par la story (lien 137,
+      /about-us/who-we-are/leadership-and-people/esa-leadership) repond 404. La liste « ESA leadership » est desormais
+      sur la page parente /about-us/who-we-are/leadership-and-people : Directeur general (Level 1) et directeurs
+      (Level 2), chaque nom suivi de sa fonction. Le changeSet 169-register-int-pep-esa reste inchange ; celui-ci met a
+      jour l'adresse, les regles et la description.
+    -->
+    <changeSet id="175-int-pep-esa-leadership-page" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_esa'</sqlCheck>
+        </preConditions>
+        <update tableName="parser">
+            <column name="description" value="Directeur general (Classe H, Level 1) et directeurs (Level 2) ; greffe et juges du Tribunal administratif (Classe J, Level 2)"/>
+            <column name="website_url" value="https://www.esa.int/about-us/who-we-are/leadership-and-people"/>
+            <column name="notes" value="Story 14, liens 137 (nouvelle adresse : page parente leadership-and-people) et 138. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.esa.int/about-us/who-we-are/leadership-and-people\",\"organ\":\"\",\"class\":\"H\",\"level\":1,\"rules\":[{\"pattern\":\"^{NAME}\\\\n(?<role>ESA Director General|Director General)$\",\"from\":\"^ESA leadership$\"},{\"pattern\":\"^{NAME}\\\\n(?<role>(?:Acting )?Director (?:of|for) [^\\\\n]+|Inspector General)$\",\"from\":\"^ESA leadership$\",\"until\":\"^\\\\[ ?Careers ?\\\\]$\",\"level\":2}]},{\"url\":\"https://www.esa.int/about-us/who-we-are/governance/administrative-tribunal\",\"organ\":\"ESA Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^(?<role>Registrar|Deputy Registrar): {NAME}(?: \\\\([^)]*\\\\))?$\"},{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\) – mandate until (?<until>[\\\\d.]+) – (?<role>Chair|Vice-chair)$\"},{\"pattern\":\"^{NAME} \\\\((?<country>[^)]+)\\\\) – mandate until (?<until>[\\\\d.]+)$\",\"role\":\"Judge\"}]}]"}]]></column>
+            <where>dataset_name = 'int_pep_esa'</where>
+        </update>
+    </changeSet>
+</databaseChangeLog>

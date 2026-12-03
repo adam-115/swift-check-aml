@@ -1,0 +1,450 @@
+STORY 14 - SPECIFICATION DES PARSERS ADB ET FMI
+================================================
+
+Date : 03/12/2026
+Destinataire : developpeur charge de realiser les deux parsers.
+
+Ce document decrit deux parsers independants :
+
+  - int-pep-adb : Banque asiatique de developpement (domaine adb.org)
+  - int-pep-imf : Fonds monetaire international (domaine imf.org)
+
+Ils suivent exactement le modele des parsers d'organisations internationales
+deja livres (exemples : int-pep-otif, int-pep-bis, int-pep-ccnr). Il n'y a pas
+de nouveau composant a inventer : copier, configurer, ecrire des regles,
+tester.
+
+
+------------------------------------------------------------------------------
+1. PARTIE COMMUNE AUX DEUX PARSERS
+------------------------------------------------------------------------------
+
+1.1 Creation du plugin
+----------------------
+
+  1. Copier le dossier
+       swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-otif
+     vers
+       swiftcheck-aml-int-pep-adb   (puis swiftcheck-aml-int-pep-imf)
+
+  2. Renommer le paquet Java "...intpep.otif" en "...intpep.adb"
+     (puis "...intpep.imf") dans TOUS les fichiers (main et test).
+
+  3. Dans le pom.xml du plugin : remplacer "int-pep-otif" par "int-pep-adb"
+     (ou "int-pep-imf"), artifactId compris.
+
+  4. Declarer le module dans le pom.xml racine, a la suite des autres
+     modules int-pep-*.
+
+  5. Renommer la classe du parser :
+
+       ADB
+         Classe          : IntPepAdbParser
+         idPrefix()      : int-pep-adb
+         organization()  : Asian Development Bank (ADB)
+
+       FMI
+         Classe          : IntPepImfParser
+         idPrefix()      : int-pep-imf
+         organization()  : International Monetary Fund (IMF)
+
+  La methode extract(Page page) reste : return Rules.apply(page);
+  Toute l'extraction est decrite dans le parametre "pages".
+
+  INTERDIT : creer un module commun ou faire dependre un plugin d'un autre.
+  Chaque plugin a sa propre copie de la base (IntlPepParser, Member, Names,
+  Page, PageSpec, Rules, Text).
+
+
+1.2 Parametre "pages"
+---------------------
+
+  Tableau JSON, une entree par page. Champs utilises :
+
+    url      adresse exacte de la page
+    organ    organe, en anglais ; il est ajoute au libelle de la fonction
+             (exemple : "Judge - Administrative Tribunal")
+    class    Classe PEP de la spec : D pour les institutions financieres,
+             J pour les juges
+    level    Level 1 a 4 de la page (une regle peut le changer pour
+             certaines personnes)
+    hub      true pour une page suivie sans extraction
+    rules    expressions qui lisent les personnes (voir la javadoc de
+             Rules.java)
+
+  Rappel sur les regles :
+    - le texte de la page est decoupe en lignes (un paragraphe, une cellule
+      ou un titre par ligne) ;
+    - dans un motif : {NAME} = nom de personne, {ROLE} = fonction,
+      {COUNTRY} = pays, {START} / {END} = dates ;
+    - options : role (fonction fixe), level, from / until (ne lire qu'une
+      partie de la page), ended: true (anciens titulaires), lastFirst (nom
+      ecrit "NOM Prenom").
+
+  Methode conseillee pour ecrire les regles :
+    1. enregistrer la page reelle dans src/test/resources/pages/page-NN.html ;
+    2. afficher ses lignes avec Text.lines(doc) dans un test temporaire ;
+    3. ecrire une regle par forme de bloc (exemple : nom sur une ligne,
+       fonction sur la ligne suivante) ;
+    4. lancer le test avec -Dprint=true et comparer avec la page.
+
+  Parametre complet : {"delayMs":"2000","pages":"<contenu de pages.json>"}
+  (2 secondes entre deux requetes).
+
+
+1.3 Format de sortie (yente, FollowTheMoney)
+--------------------------------------------
+
+  Produit par la base, sans code a ecrire. Pour memoire :
+
+  Person
+    name (sans titre), title (Mr., Dr. ...), firstName, lastName,
+    country (ISO-2), position (une par fonction), sourceUrl,
+    topics = role.pep, et les notes :
+      pep_class: D
+      pep_level: 1
+      source: <url> ; extracted_at: <instant UTC> ; sha256: <empreinte>
+
+  Position
+    name (fonction - organe), organization, topics = gov.igo
+
+  Occupancy
+    holder, post, status (current, ou ended pour un ancien titulaire),
+    startDate, endDate, description (pays ou circonscription)
+
+  Une personne presente sur plusieurs pages donne UNE SEULE fiche, avec une
+  fonction par page.
+
+
+1.4 Erreurs
+-----------
+
+  - Une page en erreur (404, 500, page vide, aucune personne lue) donne
+    "SOURCE_BROKEN <url> : <raison>" dans le message d'execution. Les autres
+    pages sont quand meme lues.
+  - Si aucune personne n'est lue sur l'ensemble des pages, l'execution
+    echoue et la publication precedente est gardee (comportement normal de
+    la base).
+
+
+1.5 Tests (pour chaque plugin)
+------------------------------
+
+  Pages reelles archivees dans src/test/resources/pages (sans scripts ni
+  styles), avec pages.json identique au parametre "pages".
+  Modele a suivre : IntPepCcnrParserTest.
+
+  Tests a ecrire :
+    1. chaque personne a pep_class, pep_level, une note "source:" complete,
+       au moins une position, et aucun titre dans le nom ;
+    2. le nombre de personnes attendu ;
+    3. les personnes cles avec leur fonction et leur Level (voir sections 2
+       et 3) ;
+    4. les anciens titulaires ont status = ended et leurs dates ;
+    5. une page en erreur (HTTP 503) est signalee et les autres sont lues ;
+    6. un test en ligne, desactive par defaut (-Dlive=true).
+
+
+1.6 Enregistrement (Liquibase)
+------------------------------
+
+  - Un NOUVEAU fichier par plugin, avec le prochain numero libre au moment
+    du developpement (verifier le dossier db/changelog/changes ; au
+    03/12/2026 le dernier est 173). Ne jamais modifier un changeSet deja
+    applique.
+  - L'inclure a la fin de db.changelog-master.xml.
+  - Modele : 173-register-int-pep-ccnr.xml.
+  - Precondition : SELECT COUNT(*) FROM parser WHERE dataset_name =
+    'int_pep_adb' (ou 'int_pep_imf') doit valoir 0.
+
+  Valeurs ADB
+    name               : PEP organisations internationales - Banque
+                         asiatique de developpement (ADB)
+    dataset_name       : int_pep_adb
+    plugin_id          : int-pep-adb
+    website_url        : https://www.adb.org/who-we-are/organization
+    data_source_type   : PLUGIN_MANAGED
+    parser_kind        : WEB_PAGE
+    refresh_hours      : 168
+    retention_months   : 12
+    enabled            : true
+
+  Valeurs FMI
+    name               : PEP organisations internationales - Fonds
+                         monetaire international (FMI)
+    dataset_name       : int_pep_imf
+    plugin_id          : int-pep-imf
+    website_url        : https://www.imf.org/en/about/senior-officials
+    data_source_type   : PLUGIN_MANAGED
+    parser_kind        : WEB_PAGE
+    refresh_hours      : 168
+    retention_months   : 12
+    enabled            : true
+
+
+1.7 Deploiement
+---------------
+
+  Construire :
+    mvn -pl swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-adb -am package
+
+  Copier target/swiftcheck-aml-int-pep-adb-0.0.1-SNAPSHOT.jar dans LES DEUX
+  dossiers :
+    D:/test parser 2/plugins
+    D:/test-parser/jar parser plugins
+
+  Meme chose pour le FMI, puis redemarrer le back.
+
+
+------------------------------------------------------------------------------
+2. PARSER int-pep-adb : BANQUE ASIATIQUE DE DEVELOPPEMENT
+------------------------------------------------------------------------------
+
+2.1 Pages (liens 65 a 68 de la story)
+-------------------------------------
+
+  Lien 65
+    url     : https://www.adb.org/who-we-are/management/masato-kanda
+    organ   : (vide)
+    class   : D
+    level   : 1
+    contenu : profil du President
+
+  Lien 66
+    url     : https://www.adb.org/who-we-are/organization
+    organ   : Management
+    class   : D
+    level   : 2
+    contenu : President, vice-presidents, direction
+
+  Lien 67
+    url     : https://www.adb.org/who-we-are/organization/board-directors
+    organ   : Board of Directors
+    class   : D
+    level   : 2
+    contenu : administrateurs (Directors) et suppleants (Alternate
+              Directors), avec leur circonscription
+
+  Lien 68
+    url     : https://www.adb.org/who-we-are/organization/administrative-tribunal
+    organ   : Administrative Tribunal
+    class   : J
+    level   : 2
+    contenu : 5 juges, dont le President du Tribunal
+
+
+2.2 Personnes et fonctions a produire
+-------------------------------------
+
+  - President de l'ADB (Masato Kanda a la date de la story)
+      fonction : President
+      level    : 1
+      note     : lu sur les pages 65 et 66, une seule fiche
+
+  - Chaque vice-president
+      fonction : Vice-President, suivi du domaine s'il est ecrit
+                 (exemple : "Vice-President (Operations 1)")
+      level    : 2
+      page     : 66
+
+  - Autres membres de la direction (Managing Director General, Secretary,
+    General Counsel ...)
+      fonction : libelle tel qu'affiche, en anglais
+      level    : 2
+      page     : 66
+      note     : ne pas lire les chefs de departement ni les directeurs de
+                 bureau pays
+
+  - Chaque administrateur
+      fonction : Director
+      level    : 2
+      page     : 67
+      note     : la circonscription (liste de pays) va dans "description"
+
+  - Chaque suppleant
+      fonction : Alternate Director
+      level    : 2
+      page     : 67
+      note     : meme circonscription que son administrateur
+
+  - President du Tribunal (Raul Pangalangan a la date de la story)
+      fonction : President (organe "Administrative Tribunal")
+      level    : 2
+      classe   : J
+
+  - Autres juges du Tribunal
+      fonction : Member (organe "Administrative Tribunal")
+      level    : 2
+      classe   : J
+
+  Le President de la Banque sort en Classe D, Level 1.
+  Le President du Tribunal reste en Level 2.
+
+
+2.3 Points d'attention
+----------------------
+
+  - Pays : la circonscription d'un administrateur regroupe plusieurs pays.
+    Ne pas remplir "country" avec toute la liste. Mettre seulement le pays
+    de nationalite s'il est ecrit a part, et la circonscription complete
+    dans "description". Si la nationalite n'est pas ecrite, laisser
+    "country" vide.
+
+  - Doublons : le President apparait sur les pages 65 et 66. La base
+    fusionne par nom : verifier que le nom est ecrit pareil (titres
+    retires) sur les deux pages.
+
+  - Sieges vacants : une ligne "Vacant" ou "To be appointed" ne doit pas
+    creer de personne. Names les filtre deja ; le verifier dans un test.
+
+
+2.4 Criteres d'acceptation
+--------------------------
+
+  [ ] Le President, en Classe D et Level 1.
+  [ ] Tous les vice-presidents, en Level 2.
+  [ ] Tous les administrateurs et suppleants, avec leur circonscription
+      dans "description".
+  [ ] Les 5 juges du Tribunal en Classe J, dont le President du Tribunal.
+  [ ] Une page en erreur donne SOURCE_BROKEN, sans arreter les autres.
+
+
+------------------------------------------------------------------------------
+3. PARSER int-pep-imf : FONDS MONETAIRE INTERNATIONAL
+------------------------------------------------------------------------------
+
+3.1 Pages (liens 121 a 124 de la story)
+---------------------------------------
+
+  Lien 121
+    url     : https://www.imf.org/en/about/senior-officials
+    organ   : Management
+    class   : D
+    level   : 2
+    contenu : Directeur(rice) general(e), premier(ere) directeur(rice)
+              general(e) adjoint(e), directeurs generaux adjoints, chefs
+              de departement
+
+  Lien 122
+    url     : https://www.imf.org/en/about/executive-board/eds-voting-power
+    organ   : Executive Board
+    class   : D
+    level   : 2
+    contenu : tableau des administrateurs : Executive Director, Alternate,
+              pays representes, voix
+
+  Lien 123
+    url     : https://www.imf.org/en/about/imfat-index/imfat-members
+    organ   : Administrative Tribunal
+    class   : J
+    level   : 2
+    contenu : President et juges du Tribunal administratif
+
+  Lien 124
+    url     : https://www.imf.org/en/about/senior-officials/managing-directors
+    organ   : (vide)
+    class   : D
+    level   : 1
+    contenu : anciens directeurs generaux, avec leurs dates de mandat
+
+
+3.2 Personnes et fonctions a produire
+-------------------------------------
+
+  - Directeur(rice) general(e) en poste
+      fonction : Managing Director
+      level    : 1  (regle avec "level": 1)
+      page     : 121
+
+  - Premier(ere) directeur(rice) general(e) adjoint(e)
+      fonction : First Deputy Managing Director
+      level    : 2
+      page     : 121
+
+  - Directeurs generaux adjoints
+      fonction : Deputy Managing Director
+      level    : 2
+      page     : 121
+
+  - Chefs de departement et de bureau (Directors)
+      fonction : libelle tel qu'affiche
+      level    : 2
+      page     : 121, s'ils y sont nommes
+
+  - Administrateurs
+      fonction : Executive Director
+      level    : 2
+      page     : 122
+      note     : les pays representes vont dans "description"
+
+  - Suppleants
+      fonction : Alternate Executive Director
+      level    : 2
+      page     : 122
+      note     : meme circonscription
+
+  - President du Tribunal
+      fonction : President (organe "Administrative Tribunal")
+      level    : 2
+      classe   : J
+
+  - Juges du Tribunal
+      fonction : Associate Member ou Member, selon le libelle de la page
+      level    : 2
+      classe   : J
+
+  - Anciens directeurs generaux
+      fonction : Managing Director
+      level    : 1
+      page     : 124
+      note     : regle avec "ended": true, {START} et {END}
+
+
+3.3 Points d'attention
+----------------------
+
+  - Tableau des administrateurs (page 122) : une ligne par circonscription,
+    avec l'administrateur, le suppleant et la liste des pays ("Casting votes
+    of"). Il faut une personne par nom. Si l'administrateur et le suppleant
+    sont dans la meme cellule, ecrire deux regles (from / until, ou deux
+    motifs). Les chiffres (voix, pourcentages) ne sont pas lus.
+
+  - Anciens directeurs generaux (page 124) : chaque mandat sort avec
+    status = ended, startDate et endDate. Le core en deduit COOLING (fin
+    depuis moins de 12 mois) ou ancien PEP. Si la directrice ou le directeur
+    general en poste est aussi cite sur cette page, il ne doit pas sortir
+    comme termine : exclure la ligne sans date de fin.
+
+  - Recouvrement avec un parser existant : le parser FR "organisations
+    internationales" lit deja sur la page 121 le directeur des bureaux
+    europeens du FMI. Ce n'est pas un probleme : chaque parser a son jeu de
+    donnees. Ne pas modifier le parser FR.
+
+  - Libelles : garder les libelles anglais du FMI, sans les traduire.
+
+
+3.4 Criteres d'acceptation
+--------------------------
+
+  [ ] La directrice ou le directeur general en poste, en Classe D et
+      Level 1.
+  [ ] Le premier adjoint et les adjoints, en Level 2.
+  [ ] Les 25 administrateurs et leurs suppleants, avec leur circonscription
+      dans "description".
+  [ ] Les juges du Tribunal administratif, en Classe J.
+  [ ] Les anciens directeurs generaux, avec status = ended et leurs dates.
+  [ ] Une page en erreur donne SOURCE_BROKEN, sans arreter les autres.
+
+
+------------------------------------------------------------------------------
+4. LIVRABLES (A COCHER POUR CHAQUE PLUGIN)
+------------------------------------------------------------------------------
+
+  [ ] Plugin cree par copie de int-pep-otif, declare dans le pom.xml racine.
+  [ ] pages.json et pages reelles archivees dans src/test/resources/pages.
+  [ ] Tests de la section 1.5 au vert (mvn test).
+  [ ] ChangeSet d'enregistrement (prochain numero libre), inclus dans le
+      changelog maitre.
+  [ ] Jar copie dans les deux dossiers de plugins.
+  [ ] Mise a jour de documentation/story14-parsers-restants.md
+      (stories 14.B et 14.G) : nombre de personnes, limites constatees.

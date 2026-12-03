@@ -36,5 +36,11 @@
     <include file="db/changelog/changes/167-register-int-pep-banks.xml"/>
     <include file="db/changelog/changes/168-register-de-pep-generalbundesanwalt.xml"/>
     <include file="db/changelog/changes/169-register-int-pep-story14.xml"/>
+    <include file="db/changelog/changes/170-register-int-pep-mercosur.xml"/>
+    <include file="db/changelog/changes/171-de-landtage-api-endpoint.xml"/>
+    <include file="db/changelog/changes/172-register-int-pep-caricom.xml"/>
+    <include file="db/changelog/changes/173-register-int-pep-ccnr.xml"/>
+    <include file="db/changelog/changes/174-register-int-pep-satcen.xml"/>
+    <include file="db/changelog/changes/175-int-pep-esa-leadership-page.xml"/>
 
 </databaseChangeLog>

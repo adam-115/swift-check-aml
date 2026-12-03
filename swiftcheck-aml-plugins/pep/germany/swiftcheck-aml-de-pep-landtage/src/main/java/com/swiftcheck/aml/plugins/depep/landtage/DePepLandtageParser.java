@@ -44,7 +44,7 @@ public class DePepLandtageParser implements Iparser {
     static final String TOPIC = "role.pep";
     /** Pause avant de relire les parlements refusés par l'API à la première passe. */
     static final long DEFAULT_RETRY_PAUSE_MS = 60_000;
-    static final String USER_AGENT ="SwiftCheck-AML/1.0 (liste PEP Allemagne - Parlements des Länder)";
+    static final String USER_AGENT = "SwiftCheck-AML/1.0 (liste PEP Allemagne - Parlements des Laender)";
     /** Gouvernance des sources (Story 1) : abgeordnetenwatch.de est un agrégateur non officiel. */
     static final String SOURCE_TYPE_NOTE = "source_type: unofficial_aggregator (abgeordnetenwatch.de, CC0) ; "
             + "aucune liste officielle consolidée des 16 parlements des Länder n'est publiée en open data";

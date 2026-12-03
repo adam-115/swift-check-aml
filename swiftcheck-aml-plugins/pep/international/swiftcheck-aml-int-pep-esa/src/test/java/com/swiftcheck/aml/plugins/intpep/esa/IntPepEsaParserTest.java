@@ -100,6 +100,28 @@ class IntPepEsaParserTest {
 
     // --- Contenu propre au site ---------------------------------------------------------------------------------
 
-    // (à compléter)
+    @Test
+    void theDirectorGeneralIsLevelOneAndTheTenDirectorsAreLevelTwo() throws Exception {
+        IntlPepParser.Result r = run();
+        assertEquals(19, r.persons(), r.message());
+        assertEquals("ESA Director General", positions(r, "Josef Aschbacher"));
+        assertTrue(person(r, "Josef Aschbacher").getValues("notes").contains("pep_level: 1"));
+        for (String director : List.of("Christine Klein", "Dietmar Pilz", "Eric Morel de Westgaver", "Simonetta Cheli",
+                "Daniel Neuenschwander", "Laurent Jaffart", "Carole Mundell", "Marco Ferrazzani", "Rolf Densing",
+                "Géraldine Naja")) {
+            assertTrue(positions(r, director).startsWith("Director of "), director);
+            assertTrue(person(r, director).getValues("notes").contains("pep_level: 2"), director);
+        }
+        assertEquals("Director of Space Transportation and acting Director of Commercialisation and Industry Partnership",
+                positions(r, "Géraldine Naja"));
+    }
+
+    @Test
+    void theTribunalIsStillRead() throws Exception {
+        IntlPepParser.Result r = run();
+        assertTrue(positions(r, "Michael Groepper").startsWith("Chair"));
+        assertEquals(Set.of("de"), person(r, "Michael Groepper").getValues("country"));
+        assertTrue(positions(r, "Rosa Perna").startsWith("Judge"));
+    }
 
 }

@@ -120,6 +120,10 @@
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-coe</module>
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ceb</module>
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-otif</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-mercosur</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-caricom</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ccnr</module>
+        <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-satcen</module>
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-hcch</module>
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-eumetsat</module>
         <module>swiftcheck-aml-plugins/pep/international/swiftcheck-aml-int-pep-ecmwf</module>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Story 14.D : Mercosur, Tribunal administratif-laboral (TAL), lien 86 de la story. La page du TAL ne cite aucun nom
+      (hub) : les membres titulaires et suppleants sont lus dans les resolutions GMC de designation liees depuis la page,
+      empilees (la plus recente pour un Etat et une qualite remplace les precedentes). Seules les resolutions avec une
+      couche texte sont lues (51/10, 31/15) ; les resolutions publiees en scan (31/16, 58/18, 27/21, 01/26, 37/26) sont
+      signalees SOURCE_BROKEN (OCR requis) a chaque execution. Les statuts du TAL (Res. 54/03 et 32/15) ne nomment
+      personne et ne sont pas lus.
+    -->
+    <changeSet id="170-register-int-pep-mercosur" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_mercosur'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Mercosur, Tribunal administratif-laboral (TAL)"/>
+            <column name="description" value="Membres titulaires et suppleants du Tribunal administratif-laboral (Classe J, Level 2), lus dans les resolutions GMC de designation"/>
+            <column name="dataset_name" value="int_pep_mercosur"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.tprmercosur.org/es/tal.htm"/>
+            <column name="plugin_id" value="int-pep-mercosur"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.tprmercosur.org/es/tal.htm\",\"organ\":\"\",\"class\":\"J\",\"level\":2,\"hub\":true},{\"url\":\"https://www.tprmercosur.org/es/docum/adm/RES_51_10_es_Desig_Miembros_TAL.pdf\",\"organ\":\"\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.tprmercosur.org/es/docum/adm/RES_31_15_es_Designacion_Miembros_del_TAL_c.pdf\",\"organ\":\"\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.tprmercosur.org/es/docum/adm/RES_31_16_es_Desig_Miembros_TAL_Brasil.pdf\",\"organ\":\"\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.tprmercosur.org/es/docum/adm/RES_58_18_es_Desig_Miembros_TAL_Arg.pdf\",\"organ\":\"\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.tprmercosur.org/es/docum/adm/RES_27_21_es_Desig_Miembros_TAL_ar_br.pdf\",\"organ\":\"\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.tprmercosur.org/es/docum/adm/RES_01_26_es_Desig_Miembros_TAL_br_py.pdf\",\"organ\":\"\",\"class\":\"J\",\"level\":2},{\"url\":\"https://www.tprmercosur.org/es/docum/adm/RES_37_26_es_Desig_Miembros_TAL_ar.pdf\",\"organ\":\"\",\"class\":\"J\",\"level\":2}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) Tribunal Permanente de Revision del Mercosur : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Mercosur - Tribunal Permanente de Revision"/>
+            <column name="notes" value="Story 14, lien 86, plus les resolutions GMC de designation liees depuis la page. Resolutions scannees non lues (pas d'OCR) : SOURCE_BROKEN."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

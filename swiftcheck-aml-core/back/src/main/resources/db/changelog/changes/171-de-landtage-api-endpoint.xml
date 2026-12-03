@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      de_pep_landtage : www.abgeordnetenwatch.de est protege par Bunny Shield (WAF, reponses HTTP 403)
+      et redirige en 307 vers api.abgeordnetenwatch.de. On pointe directement vers l'hote officiel
+      https://api.abgeordnetenwatch.de/api/v2.
+    -->
+    <changeSet id="171-de-landtage-api-endpoint" author="swiftcheck" dbms="mysql">
+        <sql>
+            UPDATE parser
+               SET parameters = JSON_SET(parameters, '$.endpoint', 'https://api.abgeordnetenwatch.de/api/v2')
+             WHERE dataset_name = 'de_pep_landtage';
+        </sql>
+    </changeSet>
+</databaseChangeLog>

@@ -20,7 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 final class AbgeordnetenwatchApi {
 
-    static final String DEFAULT_ENDPOINT = "https://www.abgeordnetenwatch.de/api/v2";
+    static final String DEFAULT_ENDPOINT = "https://api.abgeordnetenwatch.de/api/v2";
     static final int PAGE_SIZE = 100;
     private static final ObjectMapper JSON = new ObjectMapper();
 

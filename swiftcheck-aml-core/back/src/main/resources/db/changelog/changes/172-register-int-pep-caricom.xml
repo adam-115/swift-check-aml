@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Story 14.E : CARICOM, Tribunal administratif (CCAT), lien 87 de la story. Le site n'a pas de page de composition :
+      l'accueil et « About us » sont suivis comme hubs, et les personnes sont lues par regles dans trois communiques du
+      site : lancement de fevrier 2020 (cinq premiers membres, mandat de quatre ans), election de la presidente en avril
+      2022 (mandat de deux ans, avec son predecesseur) et webinaire d'avril 2026 (juges et greffier en fonction). Les
+      durees de mandat ecrites en toutes lettres sont portees par les dates fixes des regles (champs start / end).
+    -->
+    <changeSet id="172-register-int-pep-caricom" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_caricom'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - CARICOM, Tribunal administratif (CCAT)"/>
+            <column name="description" value="Juges, presidents et greffier du Tribunal administratif de la Communaute caribeenne (Classe J, Level 2)"/>
+            <column name="dataset_name" value="int_pep_caricom"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://ccat.caricom.org/"/>
+            <column name="plugin_id" value="int-pep-caricom"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://ccat.caricom.org/\",\"organ\":\"Caribbean Community Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"hub\":true},{\"url\":\"https://ccat.caricom.org/about-us/\",\"organ\":\"Caribbean Community Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"hub\":true},{\"url\":\"https://ccat.caricom.org/settlement-of-employment-disputes-in-focus-at-launch-of-ccat-webinar-series/\",\"organ\":\"Caribbean Community Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"CCAT (?<role>Judge|Registrar)(?:,| –) {NAME}(?=[,;])\"},{\"pattern\":\"Madam {NAME}(?:, [^,\\\\n]{1,12})*, CCAT (?<role>Judge)\\\\b\"}]},{\"url\":\"https://ccat.caricom.org/judge-lisa-m-shoman-of-belize-elected-to-the-presidency-of-the-caribbean-community-administrative-tribunal-ccat/\",\"organ\":\"Caribbean Community Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"^{NAME} of {COUNTRY} has been elected by her peers to the Presidency of the Caribbean Community Administrative Tribunal\",\"role\":\"President\",\"ended\":true,\"start\":\"2022-04-20\",\"end\":\"2024-04-20\"},{\"pattern\":\"preceded by, {NAME}, Chief Justice of {COUNTRY} who served with distinction as the first President of CCAT\",\"role\":\"President\",\"ended\":true,\"start\":\"2020-04-20\",\"end\":\"2022-04-20\"}]},{\"url\":\"https://ccat.caricom.org/caricom-administrative-tribunal-to-be-launched-next-week/\",\"organ\":\"Caribbean Community Administrative Tribunal\",\"class\":\"J\",\"level\":2,\"rules\":[{\"pattern\":\"(?<=selected |; | and )(?=M[rs]\\\\. ){NAME}\",\"from\":\"following a competitive process,\",\"until\":\"^The Members will be sworn in\",\"role\":\"Judge\",\"ended\":true,\"start\":\"2020-02-17\",\"end\":\"2024-02-17\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) CARICOM : reutilisation avec citation de la source"/>
+            <column name="attribution" value="Caribbean Community Administrative Tribunal (CCAT)"/>
+            <column name="notes" value="Story 14, lien 87, plus trois communiques du site (2020, 2022, 2026). Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

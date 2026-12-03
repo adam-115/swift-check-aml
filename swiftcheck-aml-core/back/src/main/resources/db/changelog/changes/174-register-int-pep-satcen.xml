@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Story 14.F : Centre satellitaire de l'Union europeenne (SatCen), lien 90 de la story (https://www.satcen.europa.eu/).
+      Le site est une application Angular dont les articles sont servis par son API publique
+      /api/ArticlePerma/<permalink> (JSON, champ « text » en HTML). Le parser lit les articles « director » et
+      « deputy_director » et applique les regles du parametre pages. Les pages des divisions ne nomment personne ; le
+      Conseil d'administration est preside par le Haut representant de l'UE (hors SatCen).
+    -->
+    <changeSet id="174-register-int-pep-satcen" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'int_pep_satcen'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP organisations internationales - Centre satellitaire de l'Union europeenne (SatCen)"/>
+            <column name="description" value="Directeur (Classe H, Level 2) et Directeur adjoint (Level 3) du SatCen, avec leur date de prise de fonction"/>
+            <column name="dataset_name" value="int_pep_satcen"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.satcen.europa.eu/"/>
+            <column name="plugin_id" value="int-pep-satcen"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.satcen.europa.eu/api/ArticlePerma/director\",\"organ\":\"\",\"class\":\"H\",\"level\":2,\"rules\":[{\"pattern\":\"^(?:(?:Rear |Vice )?Admiral|(?:Brigadier |Major |Lieutenant )?General|Air (?:Vice[- ])?Marshal|Air Commodore|Commodore|Colonel|Mr|Ms|Mrs|Dr)?(?: \\\\(\\\\p{Lu}+\\\\))? ?{NAME} is serving as the Director of the European Union Satellite Centre[^\\\\n]*? since {START}\",\"role\":\"Director of the European Union Satellite Centre\"}]},{\"url\":\"https://www.satcen.europa.eu/api/ArticlePerma/deputy_director\",\"organ\":\"\",\"class\":\"H\",\"level\":3,\"rules\":[{\"pattern\":\"^(?:(?:Rear |Vice )?Admiral|(?:Brigadier |Major |Lieutenant )?General|Air (?:Vice[- ])?Marshal|Air Commodore|Commodore|Colonel|Mr|Ms|Mrs|Dr)?(?: \\\\(\\\\p{Lu}+\\\\))? ?{NAME} is serving as the [Dd]eputy Director of the European Union Satellite Centre[^\\\\n]*? since {START}\",\"role\":\"Deputy Director of the European Union Satellite Centre\"}]}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="168"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="(c) European Union Satellite Centre : reutilisation avec citation de la source"/>
+            <column name="attribution" value="European Union Satellite Centre (SatCen)"/>
+            <column name="notes" value="Story 14, lien 90 (A VERIFIER dans la spec) : articles Director et Deputy Director lus sur l'API JSON du site. Extraction par regles (champ rules du parametre pages)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

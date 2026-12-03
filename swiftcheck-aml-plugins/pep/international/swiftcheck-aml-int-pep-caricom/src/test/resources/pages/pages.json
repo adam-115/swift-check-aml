@@ -1,0 +1,15 @@
+[
+ {"url": "https://ccat.caricom.org/", "organ": "Caribbean Community Administrative Tribunal", "class": "J", "level": 2, "hub": true},
+ {"url": "https://ccat.caricom.org/about-us/", "organ": "Caribbean Community Administrative Tribunal", "class": "J", "level": 2, "hub": true},
+ {"url": "https://ccat.caricom.org/settlement-of-employment-disputes-in-focus-at-launch-of-ccat-webinar-series/", "organ": "Caribbean Community Administrative Tribunal", "class": "J", "level": 2, "rules": [
+  {"pattern": "CCAT (?<role>Judge|Registrar)(?:,| –) {NAME}(?=[,;])"},
+  {"pattern": "Madam {NAME}(?:, [^,\\n]{1,12})*, CCAT (?<role>Judge)\\b"}
+ ]},
+ {"url": "https://ccat.caricom.org/judge-lisa-m-shoman-of-belize-elected-to-the-presidency-of-the-caribbean-community-administrative-tribunal-ccat/", "organ": "Caribbean Community Administrative Tribunal", "class": "J", "level": 2, "rules": [
+  {"pattern": "^{NAME} of {COUNTRY} has been elected by her peers to the Presidency of the Caribbean Community Administrative Tribunal", "role": "President", "ended": true, "start": "2022-04-20", "end": "2024-04-20"},
+  {"pattern": "preceded by, {NAME}, Chief Justice of {COUNTRY} who served with distinction as the first President of CCAT", "role": "President", "ended": true, "start": "2020-04-20", "end": "2022-04-20"}
+ ]},
+ {"url": "https://ccat.caricom.org/caricom-administrative-tribunal-to-be-launched-next-week/", "organ": "Caribbean Community Administrative Tribunal", "class": "J", "level": 2, "rules": [
+  {"pattern": "(?<=selected |; | and )(?=M[rs]\\. ){NAME}", "from": "following a competitive process,", "until": "^The Members will be sworn in", "role": "Judge", "ended": true, "start": "2020-02-17", "end": "2024-02-17"}
+ ]}
+]

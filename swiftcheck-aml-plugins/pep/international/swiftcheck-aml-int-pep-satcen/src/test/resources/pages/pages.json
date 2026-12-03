@@ -1,0 +1,8 @@
+[
+ {"url": "https://www.satcen.europa.eu/api/ArticlePerma/director", "organ": "", "class": "H", "level": 2, "rules": [
+  {"pattern": "^(?:(?:Rear |Vice )?Admiral|(?:Brigadier |Major |Lieutenant )?General|Air (?:Vice[- ])?Marshal|Air Commodore|Commodore|Colonel|Mr|Ms|Mrs|Dr)?(?: \\(\\p{Lu}+\\))? ?{NAME} is serving as the Director of the European Union Satellite Centre[^\\n]*? since {START}", "role": "Director of the European Union Satellite Centre"}
+ ]},
+ {"url": "https://www.satcen.europa.eu/api/ArticlePerma/deputy_director", "organ": "", "class": "H", "level": 3, "rules": [
+  {"pattern": "^(?:(?:Rear |Vice )?Admiral|(?:Brigadier |Major |Lieutenant )?General|Air (?:Vice[- ])?Marshal|Air Commodore|Commodore|Colonel|Mr|Ms|Mrs|Dr)?(?: \\(\\p{Lu}+\\))? ?{NAME} is serving as the [Dd]eputy Director of the European Union Satellite Centre[^\\n]*? since {START}", "role": "Deputy Director of the European Union Satellite Centre"}
+ ]}
+]
