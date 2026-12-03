@@ -52,5 +52,19 @@
         <module>swiftcheck-aml-de-pep-defence-attaches</module>
         <module>swiftcheck-aml-de-pep-dip</module>
         <module>swiftcheck-aml-de-pep-generalbundesanwalt</module>
+        <module>swiftcheck-aml-de-pep-ob-bw</module>
+        <module>swiftcheck-aml-de-pep-ob-by</module>
+        <module>swiftcheck-aml-de-pep-ob-bb</module>
+        <module>swiftcheck-aml-de-pep-ob-hb</module>
+        <module>swiftcheck-aml-de-pep-ob-he</module>
+        <module>swiftcheck-aml-de-pep-ob-mv</module>
+        <module>swiftcheck-aml-de-pep-ob-ni</module>
+        <module>swiftcheck-aml-de-pep-ob-nw</module>
+        <module>swiftcheck-aml-de-pep-ob-rp</module>
+        <module>swiftcheck-aml-de-pep-ob-sl</module>
+        <module>swiftcheck-aml-de-pep-ob-sn</module>
+        <module>swiftcheck-aml-de-pep-ob-st</module>
+        <module>swiftcheck-aml-de-pep-ob-sh</module>
+        <module>swiftcheck-aml-de-pep-ob-th</module>
     </modules>
 </project>

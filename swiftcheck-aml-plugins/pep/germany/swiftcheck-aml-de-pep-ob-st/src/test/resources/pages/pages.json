@@ -1,0 +1,6 @@
+[
+ {"url":"https://www.stassfurt.de/de/buergerservice/organisationseinheit/2/buergermeister.html","organ":"Staßfurt (Sachsen-Anhalt)","class":"B","level":3,"rules":[{"pattern":"^Herr {NAME}\\n(?<role>Bürgermeister)$"}]},
+ {"url":"https://www.bernburg.de/de/organisationseinheit/organisationseinheit/368/die_oberbuergermeisterin.html","organ":"Bernburg (Sachsen-Anhalt)","class":"B","level":3},
+ {"url":"https://halle.de/verwaltung-stadtrat/oberbuergermeister/ob-gespraechsformate","organ":"Halle (Saale) (Sachsen-Anhalt)","class":"B","level":2},
+ {"url":"https://www.schoenebeck.de/de/oberbuergermeister.html","organ":"Schönebeck (Sachsen-Anhalt)","class":"B","level":3}
+]

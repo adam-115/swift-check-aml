@@ -1,0 +1,6 @@
+[
+ {"url":"https://www.braunschweig.de/politik_verwaltung/ob/zur_person.php","organ":"Braunschweig (Niedersachsen)","class":"B","level":2,"rules":[{"pattern":"^Zur Person {NAME}$","role":"Oberbürgermeister"}]},
+ {"url":"https://www.emden.de/rathaus/verwaltung/verwaltungsvorstand/oberbuergermeister","organ":"Emden (Niedersachsen)","class":"B","level":2},
+ {"url":"https://www.hannover.de/Leben-in-der-Region-Hannover/Politik/Regionspr%C3%A4sidentin-Oberb%C3%BCrgermeister/Der-Oberb%C3%BCrgermeister/Belit-Onay","organ":"Hannover (Niedersachsen)","class":"B","level":3},
+ {"url":"https://www.oldenburg.de/startseite/rathaus/politik-verwaltung/oberbuergermeister.html","organ":"Oldenburg (Niedersachsen)","class":"B","level":2}
+]

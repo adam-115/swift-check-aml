@@ -1,0 +1,6 @@
+[
+ {"url":"https://www.stadt-altenburg.de/seite/492751","organ":"Altenburg (Thüringen)","class":"B","level":3,"rules":[{"pattern":"^(?<role>Oberbürgermeister) der Stadt Altenburg ist seit [^\\n]{0,80}? geborene {NAME}"}]},
+ {"url":"https://www.gera.de/verwaltung-buergerservice/stadtverwaltung/oberbuergermeister-kurt-dannenberg","organ":"Gera (Thüringen)","class":"B","level":2},
+ {"url":"https://www.ilmenau.de/de/unsere-stadt/oberbuergermeister/","organ":"Ilmenau (Thüringen)","class":"B","level":3},
+ {"url":"https://www.suhl.eu/politik-wahlen","organ":"Suhl (Thüringen)","class":"B","level":2}
+]

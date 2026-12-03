@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Story 17 : Oberbuergermeister(innen) des villes du Land Hessen (un parser par Land, plugin autonome
+      de-pep-ob-he). Parametre pages : la page officielle du maire sur le site de chaque ville (12 villes ;
+      Level 2 pour une ville-arrondissement, 3 sinon ; Classe B). Parametre rules : regles communes de lecture du nom
+      a cote de « Oberbuergermeister(in) » ; quelques pages ont leurs propres regles. Une page illisible ou qui refuse
+      l'acces est notee SOURCE_BROKEN, sans contournement ; les autres sont lues.
+    -->
+    <changeSet id="180-register-de-pep-ob-he" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'de_pep_ob_he'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP Allemagne - Oberbürgermeister Hessen"/>
+            <column name="description" value="Oberbürgermeister(innen) de 12 villes du Land Hessen (Classe B ; Level 2 pour les 6 villes-arrondissements, 3 sinon), lus sur la page officielle de chaque ville"/>
+            <column name="dataset_name" value="de_pep_ob_he"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://www.bad-homburg.de/de/stadt/politik/gremien/magistrat"/>
+            <column name="plugin_id" value="de-pep-ob-he"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"delayMs":"2000","pages":"[{\"url\":\"https://www.bad-homburg.de/de/stadt/politik/gremien/magistrat\",\"organ\":\"Bad Homburg vor der Höhe (Hessen)\",\"class\":\"B\",\"level\":3},{\"url\":\"https://www.darmstadt.de/rathaus/politik/magistrat\",\"organ\":\"Darmstadt (Hessen)\",\"class\":\"B\",\"level\":2},{\"url\":\"https://frankfurt.de/service-und-rathaus/stadtpolitik/magistrat/dezernenten/oberbuergermeister-mike-josef---spd\",\"organ\":\"Frankfurt am Main (Hessen)\",\"class\":\"B\",\"level\":2},{\"url\":\"https://www.fulda.de/stadt-politik/rathaus-stadtverwaltung/dezernat-i-/-oberbuergermeister\",\"organ\":\"Fulda (Hessen)\",\"class\":\"B\",\"level\":3},{\"url\":\"https://www.giessen.de/Rathaus/Politik-Gremien/Magistrat/\",\"organ\":\"Gießen (Hessen)\",\"class\":\"B\",\"level\":3},{\"url\":\"https://www.hanau.de/hanau.de/rathaus/politik/der-oberbuergermeister/index.html\",\"organ\":\"Hanau (Hessen)\",\"class\":\"B\",\"level\":2},{\"url\":\"https://www.kassel.de/buerger/rathaus_und_politik/oberbuergermeister/oberbuergermeister.php\",\"organ\":\"Kassel (Hessen)\",\"class\":\"B\",\"level\":2},{\"url\":\"https://www.marburg.de/politik-und-verwaltung/stadtpolitik/magistrat/oberbuergermeister/\",\"organ\":\"Marburg (Hessen)\",\"class\":\"B\",\"level\":3},{\"url\":\"https://www.offenbach.de/buerger_innen/rathaus-politik/politik/magistrat/185010100000047378.php\",\"organ\":\"Offenbach am Main (Hessen)\",\"class\":\"B\",\"level\":2},{\"url\":\"https://www.ruesselsheim.de/rathaus/stadtverwaltung/oberbuergermeister/\",\"organ\":\"Rüsselsheim am Main (Hessen)\",\"class\":\"B\",\"level\":3},{\"url\":\"https://www.wetzlar.de/rathaus/politik/dezernenten.php\",\"organ\":\"Wetzlar (Hessen)\",\"class\":\"B\",\"level\":3},{\"url\":\"https://www.wiesbaden.de/rathaus/stadtpolitik/oberbuergermeister\",\"organ\":\"Wiesbaden (Hessen)\",\"class\":\"B\",\"level\":2}]","rules":"[{\"pattern\":\"^(?:(?:Der|Die|Unser|Unsere|Ihr|Ihre|vertreten durch den|vertreten durch die) )?(?<role>Oberbürgermeister(?:in)?)(?: persönlich)?\\\\n(?:(?:Herr|Frau)\\\\n)?(?:(?:(?:Bild|Foto)[^\\\\n]{0,60}|Ansprechpartner(?:in)?|Kontakt)\\\\n)?(?:(?:Herr|Frau) )?(?!(?:Ober)?[Bb]ürgermeister|OB\\\\b){NAME}(?: \\\\([^)\\\\n]{1,25}\\\\))?$\"},{\"pattern\":\"^(?:(?:Herr|Frau) )?(?!(?:Ober)?[Bb]ürgermeister|OB\\\\b){NAME} \\\\((?<role>Oberbürgermeister(?:in)?)\\\\)\"},{\"pattern\":\"^(?:(?:Herr|Frau|Ihr|Ihre) )?(?!(?:Ober)?[Bb]ürgermeister|OB\\\\b){NAME}(?: \\\\([^)\\\\n]{1,25}\\\\))?\\\\n(?:Position|Funktion)? ?(?<role>Oberbürgermeister(?:in)?)(?![\\\\p{Ll}ß])(?! ?(?:Dr\\\\.? )?\\\\p{Lu}\\\\p{Ll}+[ -]\\\\p{Lu})\"},{\"pattern\":\"^(?!(?:Ober)?[Bb]ürgermeister|OB\\\\b){NAME} ?[–—,-] ?(?<role>Oberbürgermeister(?:in)?)\\\\b\"},{\"pattern\":\"^(?<role>Oberbürgermeister(?:in)?)(?: seit [^:\\\\n]{1,30}| der (?:Großen Kreisstadt|Hansestadt|Stadt) [^:\\\\n]{1,40}| von [^:\\\\n]{1,40})? ?[–—:-] ?(?!(?:Ober)?[Bb]ürgermeister|OB\\\\b){NAME}(?: \\\\([^)\\\\n]{1,25}\\\\))?$\"},{\"pattern\":\"\\\\b(?<role>Oberbürgermeister(?:in)?)(?: von \\\\p{Lu}\\\\p{L}+)? heißt[ \\\\n](?!(?:Ober)?[Bb]ürgermeister|OB\\\\b){NAME}\"},{\"pattern\":\"^(?:Herr|Frau) (?!(?:Ober)?[Bb]ürgermeister|OB\\\\b){NAME} (?<role>Oberbürgermeister(?:in)?)$\"},{\"pattern\":\"^(?:(?:Der|Die|Unser|Unsere|Ihr|Ihre|vertreten durch den|vertreten durch die) )?(?<role>Oberbürgermeister(?:in)?)\\\\n(?:(?:Herr|Frau) )?{LNAME}$\"},{\"pattern\":\"^(?:(?:Herr|Frau) )?{LNAME}\\\\n(?:Position|Funktion)? ?(?<role>Oberbürgermeister(?:in)?)(?![\\\\p{Ll}ß])(?! ?(?:Dr\\\\.? )?\\\\p{Lu}\\\\p{Ll}+[ -]\\\\p{Lu})\"},{\"pattern\":\"^(?!(?:Ober)?[Bb]ürgermeister|OB\\\\b){NAME} (?:ist|wurde|war)\\\\b[^\\\\n]{0,100}?\\\\b(?:als |zum |zur )?(?:neuen |neue |neuer )?(?<role>Oberbürgermeister(?:in)?)\\\\b\"},{\"pattern\":\"\\\\b(?:ist|wurde|war) (?!(?:Ober)?[Bb]ürgermeister|OB\\\\b){NAME}(?: \\\\([^)\\\\n]{1,25}\\\\))? (?:als |zum |zur )?(?<role>Oberbürgermeister(?:in)?)\\\\b\"},{\"pattern\":\"\\\\b(?:ist|wurde|war) (?!(?:Ober)?[Bb]ürgermeister|OB\\\\b){NAME}(?: \\\\([^)\\\\n]{1,25}\\\\))? [^\\\\n]{0,80}?\\\\b(?:als|zum|zur) (?:neuen |neue |neuer )?(?:\\\\p{Lu}\\\\p{Ll}+ )?(?<role>Oberbürgermeister(?:in)?)\\\\b\"},{\"pattern\":\"\\\\b(?<role>Oberbürgermeister(?:in)?) (?!(?:Ober)?[Bb]ürgermeister|OB\\\\b|der |des |von ){NAME}\"},{\"pattern\":\"(?:^|: )(?!(?:Ober)?[Bb]ürgermeister|OB\\\\b){NAME} (?<role>Oberbürgermeister(?:in)?) (?:der|von) \"},{\"pattern\":\"\\\\bOberbürgermeisters (?!(?:Ober)?[Bb]ürgermeister|OB\\\\b|der |des |von ){NAME}\",\"role\":\"Oberbürgermeister\"},{\"pattern\":\"\\\\bOber-Bürgermeister(?:in)? (?!der |des |von ){NAME}\",\"role\":\"Oberbürgermeister\"},{\"pattern\":\"\\\\bOber-Bürgermeister(?:in)?(?: von \\\\p{Lu}\\\\p{L}+)? heißt[ \\\\n]{NAME}\",\"role\":\"Oberbürgermeister\"},{\"pattern\":\"\\\\bOBM? (?!(?:Ober)?[Bb]ürgermeister){NAME}\",\"role\":\"Oberbürgermeister\"}]"}]]></column>
+            <column name="refresh_hours" valueNumeric="720"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Sites officiels des villes (Hessen) : réutilisation avec citation de la source"/>
+            <column name="attribution" value="Städte des Landes Hessen"/>
+            <column name="notes" value="Story 17 : une page officielle par ville, règles communes (paramètre rules) et règles propres à quelques pages. Rafraîchissement mensuel."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

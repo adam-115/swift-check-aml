@@ -1,0 +1,6 @@
+[
+ {"url":"https://www.bretten.de/stadt-rathaus-verwaltung/oberbuergermeister","organ":"Bretten (Baden-Württemberg)","class":"B","level":3,"rules":[{"pattern":"^{LNAME}\\nTerminvereinbarungen","role":"Oberbürgermeister"}]},
+ {"url":"https://www.aalen.de/oberbuergermeister-frederick-bruetting.169292.25.htm","organ":"Aalen (Baden-Württemberg)","class":"B","level":3},
+ {"url":"https://www.eppingen.de/rathaus-verwaltung/politik-gremien/oberbuergermeister","organ":"Eppingen (Baden-Württemberg)","class":"B","level":3},
+ {"url":"https://www.leonberg.de/B%C3%BCrger-Stadt/Politik-und-Rathaus/Stadtpolitik/Kommunalpolitik-erkl%C3%A4rt/Oberb%C3%BCrgermeister-und-Beigeordnete/","organ":"Leonberg (Baden-Württemberg)","class":"B","level":3}
+]

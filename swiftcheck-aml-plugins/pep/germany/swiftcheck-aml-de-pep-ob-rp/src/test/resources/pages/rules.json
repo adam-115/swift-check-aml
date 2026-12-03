@@ -1,0 +1,60 @@
+[
+ {
+  "pattern": "^(?:(?:Der|Die|Unser|Unsere|Ihr|Ihre|vertreten durch den|vertreten durch die) )?(?<role>Oberbürgermeister(?:in)?)(?: persönlich)?\\n(?:(?:Herr|Frau)\\n)?(?:(?:(?:Bild|Foto)[^\\n]{0,60}|Ansprechpartner(?:in)?|Kontakt)\\n)?(?:(?:Herr|Frau) )?(?!(?:Ober)?[Bb]ürgermeister|OB\\b){NAME}(?: \\([^)\\n]{1,25}\\))?$"
+ },
+ {
+  "pattern": "^(?:(?:Herr|Frau) )?(?!(?:Ober)?[Bb]ürgermeister|OB\\b){NAME} \\((?<role>Oberbürgermeister(?:in)?)\\)"
+ },
+ {
+  "pattern": "^(?:(?:Herr|Frau|Ihr|Ihre) )?(?!(?:Ober)?[Bb]ürgermeister|OB\\b){NAME}(?: \\([^)\\n]{1,25}\\))?\\n(?:Position|Funktion)? ?(?<role>Oberbürgermeister(?:in)?)(?![\\p{Ll}ß])(?! ?(?:Dr\\.? )?\\p{Lu}\\p{Ll}+[ -]\\p{Lu})"
+ },
+ {
+  "pattern": "^(?!(?:Ober)?[Bb]ürgermeister|OB\\b){NAME} ?[–—,-] ?(?<role>Oberbürgermeister(?:in)?)\\b"
+ },
+ {
+  "pattern": "^(?<role>Oberbürgermeister(?:in)?)(?: seit [^:\\n]{1,30}| der (?:Großen Kreisstadt|Hansestadt|Stadt) [^:\\n]{1,40}| von [^:\\n]{1,40})? ?[–—:-] ?(?!(?:Ober)?[Bb]ürgermeister|OB\\b){NAME}(?: \\([^)\\n]{1,25}\\))?$"
+ },
+ {
+  "pattern": "\\b(?<role>Oberbürgermeister(?:in)?)(?: von \\p{Lu}\\p{L}+)? heißt[ \\n](?!(?:Ober)?[Bb]ürgermeister|OB\\b){NAME}"
+ },
+ {
+  "pattern": "^(?:Herr|Frau) (?!(?:Ober)?[Bb]ürgermeister|OB\\b){NAME} (?<role>Oberbürgermeister(?:in)?)$"
+ },
+ {
+  "pattern": "^(?:(?:Der|Die|Unser|Unsere|Ihr|Ihre|vertreten durch den|vertreten durch die) )?(?<role>Oberbürgermeister(?:in)?)\\n(?:(?:Herr|Frau) )?{LNAME}$"
+ },
+ {
+  "pattern": "^(?:(?:Herr|Frau) )?{LNAME}\\n(?:Position|Funktion)? ?(?<role>Oberbürgermeister(?:in)?)(?![\\p{Ll}ß])(?! ?(?:Dr\\.? )?\\p{Lu}\\p{Ll}+[ -]\\p{Lu})"
+ },
+ {
+  "pattern": "^(?!(?:Ober)?[Bb]ürgermeister|OB\\b){NAME} (?:ist|wurde|war)\\b[^\\n]{0,100}?\\b(?:als |zum |zur )?(?:neuen |neue |neuer )?(?<role>Oberbürgermeister(?:in)?)\\b"
+ },
+ {
+  "pattern": "\\b(?:ist|wurde|war) (?!(?:Ober)?[Bb]ürgermeister|OB\\b){NAME}(?: \\([^)\\n]{1,25}\\))? (?:als |zum |zur )?(?<role>Oberbürgermeister(?:in)?)\\b"
+ },
+ {
+  "pattern": "\\b(?:ist|wurde|war) (?!(?:Ober)?[Bb]ürgermeister|OB\\b){NAME}(?: \\([^)\\n]{1,25}\\))? [^\\n]{0,80}?\\b(?:als|zum|zur) (?:neuen |neue |neuer )?(?:\\p{Lu}\\p{Ll}+ )?(?<role>Oberbürgermeister(?:in)?)\\b"
+ },
+ {
+  "pattern": "\\b(?<role>Oberbürgermeister(?:in)?) (?!(?:Ober)?[Bb]ürgermeister|OB\\b|der |des |von ){NAME}"
+ },
+ {
+  "pattern": "(?:^|: )(?!(?:Ober)?[Bb]ürgermeister|OB\\b){NAME} (?<role>Oberbürgermeister(?:in)?) (?:der|von) "
+ },
+ {
+  "pattern": "\\bOberbürgermeisters (?!(?:Ober)?[Bb]ürgermeister|OB\\b|der |des |von ){NAME}",
+  "role": "Oberbürgermeister"
+ },
+ {
+  "pattern": "\\bOber-Bürgermeister(?:in)? (?!der |des |von ){NAME}",
+  "role": "Oberbürgermeister"
+ },
+ {
+  "pattern": "\\bOber-Bürgermeister(?:in)?(?: von \\p{Lu}\\p{L}+)? heißt[ \\n]{NAME}",
+  "role": "Oberbürgermeister"
+ },
+ {
+  "pattern": "\\bOBM? (?!(?:Ober)?[Bb]ürgermeister){NAME}",
+  "role": "Oberbürgermeister"
+ }
+]

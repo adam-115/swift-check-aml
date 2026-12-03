@@ -1,0 +1,6 @@
+[
+ {"url":"https://www.norderstedt.de/Politik-und-Rathaus/Rathaus-und-Verwaltung/Oberb%C3%BCrgermeisterin/","organ":"Norderstedt (Schleswig-Holstein)","class":"B","level":3,"rules":[{"pattern":"\\(seit [^:)\\n]{1,20}: {NAME}\\) wurde [^\\n]{0,80}?zur (?<role>Oberbürgermeisterin)"}]},
+ {"url":"https://www.elmshorn.de/Rathaus-Politik/Stadtverwaltung/Oberb%C3%BCrgermeister/","organ":"Elmshorn (Schleswig-Holstein)","class":"B","level":3},
+ {"url":"https://www.flensburg.de/Politik-Verwaltung/Verwaltungsvorstand/Dr-Fabian-Geyer/","organ":"Flensburg (Schleswig-Holstein)","class":"B","level":2},
+ {"url":"https://www.kiel.de/ls/stadt_infos/oberbuergermeister.php","organ":"Kiel (Schleswig-Holstein)","class":"B","level":2}
+]

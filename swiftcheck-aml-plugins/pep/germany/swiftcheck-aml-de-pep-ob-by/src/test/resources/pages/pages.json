@@ -1,0 +1,6 @@
+[
+ {"url":"https://www.donauwoerth.de/ansprechpartner-kategorie/oberbuergermeister/","organ":"Donauwörth (Bayern)","class":"B","level":3,"rules":[{"pattern":"^Ansprechpartner Kategorie: (?<role>Oberbürgermeister(?:in)?)\\n{NAME}$","surnameFirst":true}]},
+ {"url":"https://amberg.de/rathaus/stadtrat-politik/buergermeister","organ":"Amberg (Bayern)","class":"B","level":2},
+ {"url":"https://www.dinkelsbuehl.de/deutsch/alle/rathaus-buerger/aemter-einrichtungen/aemter-mitarbeiter","organ":"Dinkelsbühl (Bayern)","class":"B","level":3},
+ {"url":"https://kempten.de/buro-oberburgermeister-1387.html","organ":"Kempten (Allgäu) (Bayern)","class":"B","level":2}
+]

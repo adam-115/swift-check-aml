@@ -1,0 +1,6 @@
+[
+ {"url":"https://www.bad-kreuznach.de/buergerservice/politik-und-verwaltung/wahlen/oberbuergermeisterwahl/","organ":"Bad Kreuznach (Rheinland-Pfalz)","class":"B","level":3,"rules":[{"pattern":"^gewählt: {NAME}$","role":"Oberbürgermeister"}]},
+ {"url":"https://www.andernach.de/verwaltung/oberbuergermeister/","organ":"Andernach (Rheinland-Pfalz)","class":"B","level":3},
+ {"url":"https://www.kaiserslautern.de/buerger_rathaus_politik/stadtverwaltung/stadtvorstand/017102/index.html.de","organ":"Kaiserslautern (Rheinland-Pfalz)","class":"B","level":2},
+ {"url":"https://www.mayen.de/rathaus-buergerservice/politik/oberbuergermeister-beigeordnete/","organ":"Mayen (Rheinland-Pfalz)","class":"B","level":3}
+]

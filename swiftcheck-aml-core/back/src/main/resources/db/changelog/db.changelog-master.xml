@@ -42,5 +42,19 @@
     <include file="db/changelog/changes/173-register-int-pep-ccnr.xml"/>
     <include file="db/changelog/changes/174-register-int-pep-satcen.xml"/>
     <include file="db/changelog/changes/175-int-pep-esa-leadership-page.xml"/>
+    <include file="db/changelog/changes/176-register-de-pep-ob-bw.xml"/>
+    <include file="db/changelog/changes/177-register-de-pep-ob-by.xml"/>
+    <include file="db/changelog/changes/178-register-de-pep-ob-bb.xml"/>
+    <include file="db/changelog/changes/179-register-de-pep-ob-hb.xml"/>
+    <include file="db/changelog/changes/180-register-de-pep-ob-he.xml"/>
+    <include file="db/changelog/changes/181-register-de-pep-ob-mv.xml"/>
+    <include file="db/changelog/changes/182-register-de-pep-ob-ni.xml"/>
+    <include file="db/changelog/changes/183-register-de-pep-ob-nw.xml"/>
+    <include file="db/changelog/changes/184-register-de-pep-ob-rp.xml"/>
+    <include file="db/changelog/changes/185-register-de-pep-ob-sl.xml"/>
+    <include file="db/changelog/changes/186-register-de-pep-ob-sn.xml"/>
+    <include file="db/changelog/changes/187-register-de-pep-ob-st.xml"/>
+    <include file="db/changelog/changes/188-register-de-pep-ob-sh.xml"/>
+    <include file="db/changelog/changes/189-register-de-pep-ob-th.xml"/>
 
 </databaseChangeLog>
