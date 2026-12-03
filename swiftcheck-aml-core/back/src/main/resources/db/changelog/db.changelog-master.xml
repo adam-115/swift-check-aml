@@ -56,5 +56,8 @@
     <include file="db/changelog/changes/187-register-de-pep-ob-st.xml"/>
     <include file="db/changelog/changes/188-register-de-pep-ob-sh.xml"/>
     <include file="db/changelog/changes/189-register-de-pep-ob-th.xml"/>
+    <include file="db/changelog/changes/190-fr-pep-local-executives-nuance.xml"/>
+    <include file="db/changelog/changes/191-register-fr-pep-cdc.xml"/>
+    <include file="db/changelog/changes/192-register-fr-pep-knds.xml"/>
 
 </databaseChangeLog>

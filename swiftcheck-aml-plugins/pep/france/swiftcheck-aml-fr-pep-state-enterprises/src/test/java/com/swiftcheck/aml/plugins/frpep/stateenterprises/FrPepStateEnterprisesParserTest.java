@@ -83,6 +83,7 @@ class FrPepStateEnterprisesParserTest {
         assertEquals(Set.of("1982-09"), person.getValues("birthDate"));
         assertEquals(Set.of("Administrateur – Civipol"), person.getValues("position"));
         assertEquals(Set.of("role.pep"), person.getValues("topics"));
+        assertEquals(Set.of("pep_class: E", "pep_level: 2"), person.getValues("notes"), "Story 20");
 
         FtmEntity company = find(dataset, "Company", "registrationNumber", "434914164");
         assertEquals(Set.of("gov.soe"), company.getValues("topics"), "la société n'est pas une PEP");

@@ -41,11 +41,18 @@ import com.swiftcheck.aml.sdk.FtmEntity;
  * {"populationsUrl": "https://geo.api.gouv.fr/communes?fields=code,nom,population,codeDepartement,codeRegion,codeEpci&format=json",
  *  "mayorsUrl": "…/elus-maires-mai.csv", "epciUrl": "…/elus-conseillers-communautaires-epci.csv",
  *  "departmentsUrl": "…/elus-conseillers-departementaux-cd.csv", "regionsUrl": "…/elus-conseillers-regionaux-cr.csv",
- *  "specialUrl": "…/elus-membres-assemblee-ma.csv", "minPopulation": "50000"}
+ *  "specialUrl": "…/elus-membres-assemblee-ma.csv", "minPopulation": "50000",
+ *  "nuanceRound1Url": "https://www.data.gouv.fr/api/1/datasets/r/bc9bca84-beb4-4525-b79a-23ecca48d86e",
+ *  "nuanceRound2Url": "https://www.data.gouv.fr/api/1/datasets/r/ddd5a822-0cb1-4ebd-9da3-193411ab4d30"}
  * }</pre>
  *
  * <p>Seul le chef de l'exécutif est repris (maire, président), pas les adjoints ni les vice-présidents. Le RNE donne
  * la date de naissance : l'ID est le nom, le prénom et la date de naissance, comme dans les autres parsers.
+ *
+ * <p>Maires (Story 18) : fonction « Maire de Lyon (Rhône) » ; notes {@code pep_class: B} et {@code pep_level: 2}
+ * (100 000 habitants ou plus) ou {@code 3} (50 000 à 100 000) ; nuance de la liste aux municipales 2026, d'après les
+ * fichiers facultatifs des candidats élus ({@code nuanceRound1Url}, {@code nuanceRound2Url}), rapprochés du RNE sur
+ * le nom, le prénom, la date de naissance et la commune.
  */
 @Extension
 public class FrPepLocalExecutivesParser implements Iparser {
@@ -71,6 +78,38 @@ public class FrPepLocalExecutivesParser implements Iparser {
         FILES.put("specialUrl", "collectivites.csv");
     }
 
+    /**
+     * Fichiers facultatifs : candidats élus des municipales 2026 (ministère de l'Intérieur, data.gouv.fr), un par tour,
+     * pour la nuance de la liste du maire. Sans ces paramètres, aucune nuance n'est écrite.
+     */
+    static final Map<String, String> NUANCE_FILES = new LinkedHashMap<>();
+    static {
+        NUANCE_FILES.put("nuanceRound1Url", "candidats-elus-t1.csv");
+        NUANCE_FILES.put("nuanceRound2Url", "candidats-elus-t2.csv");
+    }
+
+    /**
+     * Grille officielle des nuances de listes des municipales 2026 (ministère de l'Intérieur, « Rappel nuances »,
+     * resultats-elections.interieur.gouv.fr/municipales2026/referentiel.html ; circulaire du 2 février 2026).
+     */
+    static final Map<String, String> NUANCES = Map.ofEntries(
+            Map.entry("LEXG", "Liste d'extrême-gauche"), Map.entry("LFI", "Liste de La France insoumise"),
+            Map.entry("LCOM", "Liste du Parti communiste français"), Map.entry("LSOC", "Liste du Parti socialiste"),
+            Map.entry("LVEC", "Liste Les Ecologistes"), Map.entry("LUG", "Liste d'union à gauche"),
+            Map.entry("LDVG", "Liste divers gauche"), Map.entry("LECO", "Liste écologiste"),
+            Map.entry("LREG", "Liste régionaliste"), Map.entry("LDIV", "Liste Divers"),
+            Map.entry("LREN", "Liste Renaissance"), Map.entry("LMDM", "Liste Mouvement démocrate (MoDem)"),
+            Map.entry("LHOR", "Liste Horizons"), Map.entry("LUDI", "Liste de l'Union des Démocrates et des Indépendants"),
+            Map.entry("LUC", "Liste d'union au centre"), Map.entry("LDVC", "Liste divers centre"),
+            Map.entry("LLR", "Liste des Républicains"), Map.entry("LUD", "Liste d'union à droite"),
+            Map.entry("LDVD", "Liste divers droite"), Map.entry("LDSV", "Liste de droite souverainiste"),
+            Map.entry("LUDR", "Liste d'union des droites pour la République"),
+            Map.entry("LRN", "Liste du Rassemblement National"), Map.entry("LREC", "Liste Reconquête !"),
+            Map.entry("LUXD", "Liste d'union à l'extrême-droite"), Map.entry("LEXD", "Liste d'extrême droite"));
+
+    /** Seuil du Level 2 (Classe B) : maire d'une commune de 100 000 habitants ou plus ; Level 3 entre 50 000 et 100 000. */
+    static final long LEVEL_2_POPULATION = 100_000;
+
     /** Lecture d'une adresse ; remplacée dans les tests. */
     interface Fetcher {
         byte[] get(String url) throws IOException, InterruptedException;
@@ -78,18 +117,24 @@ public class FrPepLocalExecutivesParser implements Iparser {
 
     /** Un dirigeant gardé. */
     record Executive(String lastName, String firstName, String sex, String birthDate, String function,
-            String collectivity, String collectivityCode, long population, String startDate, String topic) {
+            String collectivity, String collectivityCode, long population, String startDate, String topic,
+            String area, String nuance) {
+
+        Executive withNuance(String code) {
+            return new Executive(lastName, firstName, sex, birthDate, function, collectivity, collectivityCode, population,
+                    startDate, topic, area, code);
+        }
     }
 
     /** Bilan, pour le message de l'exécution. */
     record Report(int mayors, int epciPresidents, int departmentPresidents, int regionPresidents, int specialPresidents,
-            long minPopulation) {
+            long minPopulation, int mayorsWithNuance) {
 
         String message() {
-            return String.format("Collectivités de %d habitants ou plus : %d maires, %d présidents d'intercommunalité, "
-                    + "%d présidents de conseil départemental, %d présidents de conseil régional, %d présidents de "
-                    + "collectivité à statut particulier.", minPopulation, mayors, epciPresidents, departmentPresidents,
-                    regionPresidents, specialPresidents);
+            return String.format("Collectivités de %d habitants ou plus : %d maires (%d avec la nuance des municipales "
+                    + "2026), %d présidents d'intercommunalité, %d présidents de conseil départemental, %d présidents de "
+                    + "conseil régional, %d présidents de collectivité à statut particulier.", minPopulation, mayors,
+                    mayorsWithNuance, epciPresidents, departmentPresidents, regionPresidents, specialPresidents);
         }
     }
 
@@ -129,6 +174,15 @@ public class FrPepLocalExecutivesParser implements Iparser {
             }
             Files.write(rawDir.resolve(file.getValue()), fetcher.get(url.trim()));
         }
+        for (Map.Entry<String, String> file : NUANCE_FILES.entrySet()) {
+            String url = p.get(file.getKey());
+            Path target = rawDir.resolve(file.getValue());
+            if (url == null || url.isBlank()) {
+                Files.deleteIfExists(target);          // pas de nuance d'une exécution précédente
+            } else {
+                Files.write(target, fetcher.get(url.trim()));
+            }
+        }
     }
 
     /** Lit les six fichiers de {@code rawDir} et écrit les dirigeants. Séparé de {@link #parse} pour les tests. */
@@ -138,10 +192,20 @@ public class FrPepLocalExecutivesParser implements Iparser {
         CsvRecordReader.readEach(file(rawDir, "mayorsUrl"), ';', row -> {
             long n = pop.commune(row.get("Code de la commune"));
             if (n >= minPopulation) {
-                mayors.add(executive(row, "Maire", row.get("Libellé de la commune"), row.get("Code de la commune"), n,
-                        row.get("Date de début de la fonction"), "gov.muni"));
+                // département (« Bouches-Du-Rhône » dans le RNE) ; à défaut la collectivité (Martinique, Guyane…)
+                String dept = row.get("Libellé du département");
+                String area = placeName(dept == null || dept.isBlank()
+                        ? row.get("Libellé de la collectivité à statut particulier") : dept);
+                // commune : « Aix-En-Provence » dans le RNE → « Aix-en-Provence »
+                Executive e = executive(row, "Maire", placeName(row.get("Libellé de la commune")), row.get("Code de la commune"), n,
+                        row.get("Date de début de la fonction"), "gov.muni");
+                mayors.add(new Executive(e.lastName(), e.firstName(), e.sex(), e.birthDate(), e.function(),
+                        e.collectivity(), e.collectivityCode(), n, e.startDate(), e.topic(), area, null));
             }
         });
+        Map<String, String> nuances = nuances(rawDir, mayors);
+        mayors.replaceAll(m -> m.withNuance(nuances.get(nuanceKey(m.lastName(), m.firstName(), m.birthDate(),
+                m.collectivityCode()))));
         List<Executive> epci = presidents(file(rawDir, "epciUrl"), "Président du conseil communautaire",
                 "Libellé de l'EPCI", "N° SIREN", pop::epci, minPopulation, "gov.muni");
         List<Executive> departments = presidents(file(rawDir, "departmentsUrl"), "Président du conseil départemental",
@@ -165,7 +229,77 @@ public class FrPepLocalExecutivesParser implements Iparser {
         for (List<Executive> list : List.of(mayors, epci, departments, regions, special)) {
             list.forEach(e -> write(e, dataset));
         }
-        return new Report(mayors.size(), epci.size(), departments.size(), regions.size(), special.size(), minPopulation);
+        return new Report(mayors.size(), epci.size(), departments.size(), regions.size(), special.size(), minPopulation,
+                (int) mayors.stream().filter(m -> m.nuance() != null).count());
+    }
+
+    /**
+     * Nuance de la liste de chaque maire, d'après les candidats élus des municipales 2026 (premier puis second tour) :
+     * même nom, prénom, date de naissance et commune. Seules les lignes des maires gardés sont retenues.
+     */
+    static Map<String, String> nuances(Path rawDir, List<Executive> mayors) throws Exception {
+        java.util.Set<String> wanted = new java.util.HashSet<>();
+        mayors.forEach(m -> wanted.add(nuanceKey(m.lastName(), m.firstName(), m.birthDate(), m.collectivityCode())));
+        Map<String, String> out = new java.util.HashMap<>();
+        for (String name : NUANCE_FILES.values()) {
+            Path f = rawDir.resolve(name);
+            if (!Files.exists(f)) {
+                continue;
+            }
+            CsvRecordReader.readEach(f, ';', row -> {
+                String key = nuanceKey(row.get("NOMPSN"), row.get("PREPSN"), toIsoDate(row.get("DATNAIPSN")), row.get("CODCOM"));
+                String code = row.get("CODE_NUANCE_DE_LISTE");
+                if (wanted.contains(key) && code != null && !code.isBlank()) {
+                    out.put(key, code.trim());
+                }
+            });
+        }
+        return out;
+    }
+
+    /** Clé de rapprochement RNE / candidats élus : nom et prénom sans accents ni ponctuation, naissance, commune. */
+    static String nuanceKey(String lastName, String firstName, String birthDate, String commune) {
+        return fold(lastName) + "|" + fold(firstName) + "|" + birthDate + "|" + (commune == null ? "" : commune.trim());
+    }
+
+    private static String fold(String s) {
+        return s == null ? "" : java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toUpperCase(java.util.Locale.ROOT).replaceAll("[^A-Z]+", " ").trim();
+    }
+
+    private static final java.util.regex.Pattern PARTICLE =
+            java.util.regex.Pattern.compile("(?<=[- ])(Du|De|Des|Et|La|Le|Les|Sur|Sous|En|Aux)(?=[- ])|(?<=[- ])(D'|L')(?=\\p{L})");
+
+    /**
+     * Nom de lieu du RNE à la française : « Bouches-Du-Rhône » → « Bouches-du-Rhône », « Côte-D'Or » → « Côte-d'Or »,
+     * « Territoire De Belfort » → « Territoire de Belfort », « Aulnay-Sous-Bois » → « Aulnay-sous-Bois ».
+     */
+    static String placeName(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        // particule en minuscules, sauf en tête (« La Réunion »)
+        java.util.regex.Matcher m = PARTICLE.matcher(raw.trim());
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) {
+            m.appendReplacement(sb, m.group().toLowerCase(java.util.Locale.ROOT));
+        }
+        return m.appendTail(sb).toString();
+    }
+
+    /**
+     * « Maire de Lyon », « Maire d'Annecy », « Maire du Havre », « Maire des Abymes ». Pas d'élision devant « H »
+     * (Haguenau : h aspiré).
+     */
+    static String mayorOf(String commune) {
+        if (commune.startsWith("Le ")) {
+            return "Maire du " + commune.substring(3);
+        }
+        if (commune.startsWith("Les ")) {
+            return "Maire des " + commune.substring(4);
+        }
+        String first = java.text.Normalizer.normalize(commune.substring(0, 1), java.text.Normalizer.Form.NFD).substring(0, 1);
+        return ("AEIOUYaeiouy".contains(first) ? "Maire d'" : "Maire de ") + commune;
     }
 
     private interface PopulationOf {
@@ -189,11 +323,20 @@ public class FrPepLocalExecutivesParser implements Iparser {
     private static Executive executive(CsvRow row, String function, String collectivity, String code, long population,
             String start, String topic) {
         return new Executive(row.get("Nom de l'élu"), row.get("Prénom de l'élu"), row.get("Code sexe"),
-                toIsoDate(row.get("Date de naissance")), function, collectivity, code, population, toIsoDate(start), topic);
+                toIsoDate(row.get("Date de naissance")), function, collectivity, code, population, toIsoDate(start), topic,
+                null, null);
+    }
+
+    /** Fonction écrite : « Maire de Marseille (Bouches-du-Rhône) » ; « Président du conseil régional – … » sinon. */
+    static String title(Executive e) {
+        if ("Maire".equals(e.function())) {
+            return mayorOf(e.collectivity()) + (e.area() == null ? "" : " (" + e.area() + ")");
+        }
+        return e.function() + " – " + e.collectivity();
     }
 
     private static void write(Executive e, FtmDatasetBuilder dataset) {
-        String title = e.function() + " – " + e.collectivity();               // « Maire – Lyon »
+        String title = title(e);
 
         // ID = nom + prénom + date de naissance : le RNE ne donne pas d'identifiant d'élu
         FtmEntity person = dataset.newEntity("Person", e.lastName(), e.firstName(), e.birthDate());
@@ -204,6 +347,18 @@ public class FrPepLocalExecutivesParser implements Iparser {
         person.addValue("gender", toFtmGender(e.sex()));                       // « F » → female
         person.addValue("country", "fr");
         person.addValue("position", title);
+        if ("Maire".equals(e.function()) && e.population() >= DEFAULT_MIN_POPULATION) {
+            // Classe B (élus) ; Level 2 à partir de 100 000 habitants, 3 entre 50 000 et 100 000 (Story 18). Les
+            // communes plus petites (couche fr_pep_local_executives_all) n'ont ni Classe ni Level.
+            person.addValue("notes", "pep_class: B");
+            person.addValue("notes", "pep_level: " + (e.population() >= LEVEL_2_POPULATION ? 2 : 3));
+        }
+        if (e.nuance() != null) {
+            // nuance attribuée à la liste par le ministère de l'Intérieur : ce n'est pas l'appartenance à un parti
+            String label = NUANCES.get(e.nuance());
+            person.addValue("notes", "nuance: " + e.nuance() + (label == null ? "" : " (" + label + ")")
+                    + " – municipales 2026, nuance de la liste");
+        }
         dataset.addEntity(person);
 
         FtmEntity position = dataset.newEntity("Position", e.function(), e.collectivityCode());

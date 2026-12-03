@@ -77,6 +77,8 @@
         <module>swiftcheck-aml-plugins/pep/france/swiftcheck-aml-fr-pep-eu-institutions</module>
         <module>swiftcheck-aml-plugins/pep/france/swiftcheck-aml-fr-pep-wikidata-positions</module>
         <module>swiftcheck-aml-plugins/pep/france/swiftcheck-aml-fr-pep-state-enterprises</module>
+        <module>swiftcheck-aml-plugins/pep/france/swiftcheck-aml-fr-pep-cdc</module>
+        <module>swiftcheck-aml-plugins/pep/france/swiftcheck-aml-fr-pep-knds</module>
         <module>swiftcheck-aml-plugins/pep/france/swiftcheck-aml-fr-pep-local-enterprises</module>
         <module>swiftcheck-aml-plugins/pep/belgium/swiftcheck-aml-be-pep-europarl</module>
         <module>swiftcheck-aml-plugins/pep/belgium/swiftcheck-aml-be-pep-eu-commission</module>

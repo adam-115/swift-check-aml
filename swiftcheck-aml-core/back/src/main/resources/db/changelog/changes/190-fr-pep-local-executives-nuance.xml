@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Story 18 (maires des communes de 50 000 habitants ou plus) : le parser fr_pep_local_executives écrit pour chaque
+      maire la fonction « Maire de Lyon (Rhône) », la Classe B, le Level 2 (100 000 habitants ou plus) ou 3, et la
+      nuance de sa liste aux municipales 2026. La nuance vient des fichiers « candidats élus » du ministère de
+      l'Intérieur sur data.gouv.fr (un par tour), rapprochés du RNE sur le nom, le prénom, la date de naissance et la
+      commune. Seul le dataset des communes de 50 000 habitants ou plus est concerné : fr_pep_local_executives_all
+      reste sans nuance (paramètres absents).
+    -->
+    <changeSet id="190-fr-pep-local-executives-nuance" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM parser WHERE dataset_name = 'fr_pep_local_executives'</sqlCheck>
+        </preConditions>
+        <sql><![CDATA[
+            UPDATE parser
+               SET parameters = JSON_SET(COALESCE(NULLIF(parameters, ''), '{}'),
+                       '$.nuanceRound1Url', 'https://www.data.gouv.fr/api/1/datasets/r/bc9bca84-beb4-4525-b79a-23ecca48d86e',
+                       '$.nuanceRound2Url', 'https://www.data.gouv.fr/api/1/datasets/r/ddd5a822-0cb1-4ebd-9da3-193411ab4d30'),
+                   updated_at = NOW()
+             WHERE dataset_name = 'fr_pep_local_executives';
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

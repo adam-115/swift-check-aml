@@ -89,6 +89,9 @@ final class Leaders {
         person.addValue("position", title);
         person.addValue("topics", PEP_TOPIC);
         person.addValue("sourceUrl", ANNUAIRE + siren);
+        // Story 20 : Classe E (entreprise publique), Level 2 pour les membres des organes de direction et du conseil
+        person.addValue("notes", "pep_class: E");
+        person.addValue("notes", "pep_level: 2");
         dataset.addEntity(person);
 
         FtmEntity position = dataset.newEntity("Position", siren, role);

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      fr_pep_knds (Story 20, dirigeants des entreprises publiques) : KNDS N.V., société de droit néerlandais détenue à
+      50 % par l'État français (portefeuille de l'APE), sans SIREN, donc absente de fr_pep_state_enterprises. Membres du
+      conseil d'administration (Board of Directors), dont le président et le directeur général, lus sur la page
+      officielle « Governance – Structure » de knds.com (Classe E, Level 2). Le comité exécutif n'est pas repris.
+    -->
+    <changeSet id="192-register-fr-pep-knds" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM parser WHERE dataset_name = 'fr_pep_knds'</sqlCheck>
+        </preConditions>
+        <insert tableName="parser">
+            <column name="name" value="PEP France – KNDS N.V."/>
+            <column name="description" value="Membres du conseil d'administration de KNDS N.V. (État français : 50 %), dont le président et le directeur général, d'après la page officielle de gouvernance (catégorie FR-g)"/>
+            <column name="dataset_name" value="fr_pep_knds"/>
+            <column name="list_type" value="PEP"/>
+            <column name="website_url" value="https://knds.com/en/about-us/governance/structure"/>
+            <column name="plugin_id" value="fr-pep-knds"/>
+            <column name="data_source_type" value="PLUGIN_MANAGED"/>
+            <column name="parser_kind" value="WEB_PAGE"/>
+            <column name="parameters"><![CDATA[{"boardUrl":"https://knds.com/en/about-us/governance/structure"}]]></column>
+            <column name="refresh_hours" valueNumeric="720"/>
+            <column name="retention_months" valueNumeric="12"/>
+            <column name="licence" value="Pages publiques de KNDS : réutilisation avec citation de la source"/>
+            <column name="attribution" value="KNDS N.V., knds.com"/>
+            <column name="notes" value="Story 20. Notes de fiche : pep_class E, pep_level 2, category, source + extracted_at + sha256. La page ne dit pas qui représente l'État ni les salariés : ces indicateurs ne sont pas écrits. Page en erreur ou sans membre = exécution arrêtée (publication précédente conservée)."/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="created_at" valueComputed="NOW()"/>
+        </insert>
+        <sql><![CDATA[
+            INSERT INTO pep_function_parser (function_id, parser_id, completeness, includes_former, covered_scope, gaps)
+            SELECT f.id, p.id, 'PARTIAL', FALSE,
+                   'KNDS N.V. : conseil d''administration (10 membres, dont le président et le directeur général).',
+                   'Société de droit étranger absente du registre français : seule KNDS est couverte par ce parser.'
+            FROM pep_function f
+            JOIN pep_category c ON c.id = f.category_id
+            JOIN parser p ON p.dataset_name = 'fr_pep_knds'
+            WHERE c.country_iso = 'FR' AND c.code = 'FR-g'
+              AND f.label = 'Dirigeant ou administrateur d''un établissement ou d''une société publique de l''État';
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>
