@@ -38,6 +38,8 @@ import com.swiftcheck.aml.sdk.FtmEntity;
  *   <li>les entreprises de la page « Les entreprises de l'APE » (economie.gouv.fr). La page ne donne que des noms :
  *       leur SIREN vient de {@code ape-entreprises.json}. Un nom inconnu de ce fichier est signalé, jamais deviné ;
  *       une entreprise retirée de la page disparaît du dataset ;</li>
+ *   <li>les entreprises publiques absentes de cette page, listées dans {@code horsApe} de {@code ape-entreprises.json}
+ *       (ATMB, SFTRF, SLI : Story 20) ;</li>
  *   <li>les établissements publics nationaux à caractère industriel et commercial (natures juridiques 4110 et 4120),
  *       listés par l'API Recherche d'entreprises.</li>
  * </ul>
@@ -73,13 +75,14 @@ public class FrPepStateEnterprisesParser implements Iparser {
     }
 
     /** Bilan, pour le message de l'exécution. */
-    record Report(String perimeter, int apeListed, int apeCompanies, List<String> apeWithoutSiren,
+    record Report(String perimeter, int apeListed, int apeCompanies, int outsideApe, List<String> apeWithoutSiren,
             List<String> apeUnknown, int epics, List<String> withoutLeaders, int leaders, int persons) {
 
         String message() {
             StringBuilder m = new StringBuilder(perimeter).append(' ').append(String.format(
-                    "%d dirigeants et administrateurs (%d personnes) : %d entreprises de l'APE sur %d listées, %d EPIC "
-                            + "nationaux.", leaders, persons, apeCompanies, apeListed, epics));
+                    "%d dirigeants et administrateurs (%d personnes) : %d entreprises de l'APE sur %d listées, %d hors "
+                            + "page APE, %d EPIC nationaux.", leaders, persons, apeCompanies, apeListed, outsideApe,
+                    epics));
             if (!apeWithoutSiren.isEmpty()) {
                 m.append(" Sans SIREN français : ").append(String.join(" ; ", apeWithoutSiren)).append('.');
             }
@@ -133,8 +136,8 @@ public class FrPepStateEnterprisesParser implements Iparser {
         String apeUrl = param(p, "apeUrl", DEFAULT_APE_URL);
         Files.deleteIfExists(rawDir.resolve(APE_FILE));
         // Le périmètre vient uniquement de la page de l'APE, lue à chaque exécution : si elle ne répond pas, l'exécution
-        // échoue (aucune liste de secours embarquée). Le fichier ape-entreprises.json ne sert qu'à relier un libellé de la
-        // page à son SIREN.
+        // échoue (aucune liste de secours embarquée). Le fichier ape-entreprises.json relie un libellé de la page à son
+        // SIREN, et liste en plus (« horsApe ») quelques entreprises publiques absentes de la page.
         Files.write(rawDir.resolve(APE_FILE), fetcher.get(apeUrl));
         String api = param(p, "apiUrl", DEFAULT_API_URL);
         Map<String, Known> known = known();
@@ -145,6 +148,9 @@ public class FrPepStateEnterprisesParser implements Iparser {
             if (k != null && (singleShare || !listed.singleShare())) {
                 sirens.addAll(k.sirens());
             }
+        }
+        for (Known k : outsideApe()) {
+            sirens.addAll(k.sirens());
         }
         for (String siren : sirens) {
             CompanyRegistry.downloadSiren(fetcher, api, siren, rawDir);
@@ -197,6 +203,20 @@ public class FrPepStateEnterprisesParser implements Iparser {
         }
         int apeCompanies = retained.size();
 
+        // Entreprises publiques absentes de la page de l'APE (liste « horsApe » de ape-entreprises.json)
+        for (Known k : outsideApe()) {
+            for (String siren : k.sirens()) {
+                JsonNode company = CompanyRegistry.readSiren(rawDir, siren);
+                if (company == null) {
+                    withoutSiren.add(k.names().get(0) + " (SIREN " + siren + " introuvable dans le registre)");
+                } else {
+                    retained.putIfAbsent(siren, new Retained(company, k.names().get(0),
+                            "Entreprise publique de l'État hors portefeuille affiché par l'APE"));
+                }
+            }
+        }
+        int outside = retained.size() - apeCompanies;
+
         int epics = 0;
         for (String nature : natures(p)) {
             for (Map.Entry<String, JsonNode> e : CompanyRegistry.readFilter(rawDir, "nature-" + nature).entrySet()) {
@@ -216,7 +236,8 @@ public class FrPepStateEnterprisesParser implements Iparser {
             }
         }
         int persons = (int) dataset.entities().stream().filter(e -> "Person".equals(e.getSchema())).count();
-        return new Report(perimeter, apeListed, apeCompanies, withoutSiren, unknown, epics, withoutLeaders, leaders, persons);
+        return new Report(perimeter, apeListed, apeCompanies, outside, withoutSiren, unknown, epics, withoutLeaders,
+                leaders, persons);
     }
 
     /** Entreprises de la page de l'APE téléchargée dans {@code rawDir}. */
@@ -244,12 +265,21 @@ public class FrPepStateEnterprisesParser implements Iparser {
 
     /** Entrées de {@code ape-entreprises.json}, dans l'ordre du fichier. */
     static List<Known> knownList() throws IOException {
+        return entries("entreprises");
+    }
+
+    /** Entreprises publiques absentes de la page de l'APE, lues à chaque exécution (liste {@code horsApe}). */
+    static List<Known> outsideApe() throws IOException {
+        return entries("horsApe");
+    }
+
+    private static List<Known> entries(String field) throws IOException {
         List<Known> list = new ArrayList<>();
         try (InputStream in = FrPepStateEnterprisesParser.class.getResourceAsStream("/ape-entreprises.json")) {
             if (in == null) {
                 throw new IllegalStateException("ape-entreprises.json absent du plugin.");
             }
-            for (JsonNode e : JSON.readTree(in).path("entreprises")) {
+            for (JsonNode e : JSON.readTree(in).path(field)) {
                 List<String> names = new ArrayList<>();
                 e.path("names").forEach(n -> names.add(n.asText()));
                 List<String> sirens = new ArrayList<>();

@@ -26,6 +26,26 @@ La story donne 179 liens pour 48 entreprises. On ne fait pas un parser par entre
 - Airbus SE est écartée : l'État n'en détient qu'environ 11 %.
 - CFL est probablement déjà couverte par `lu-pep-state-enterprises`, ce qui reste à vérifier.
 
+## Document « À retravailler » (274 mandataires, 531 liens)
+
+Mesure du 03/12/2026. Les mandataires « REVUE » et « À CONFIRMER » de 46 entreprises sont déjà publiés par `fr_pep_state_enterprises`, car tous leurs SIREN sont dans son périmètre. Confirmer un nom sur une page, ou classer un mandat comme terminé (FORMER, COOLING), relève du socle.
+
+**Trou comblé :** ATMB, SFTRF et SLI ne sont pas sur la page de l'APE. Elles sont ajoutées à `fr_pep_state_enterprises` (liste `horsApe` de `ape-entreprises.json`, environ 30 dirigeants). C'est un changement de code seulement, sans changeSet.
+
+**Non repris :**
+- **Les SIREN du document pour les noms APE sans SIREN** ne sont pas fiables :
+  - Odas 889164992 : une SARL créée en 2020 ;
+  - John Cockerill Defense France : la filiale française, pas la société belge ;
+  - ASN Holding : une autre entité qu'ASN ;
+  - SNPE : 0 dirigeant au registre ;
+  - SOGEPA et Casino d'Aix-les-Bains : plausibles mais non confirmés.
+- **Les 8 entités « À COLLECTER »** n'ont pas de source automatique :
+  - CNA, FDPITMA et FSI Equation ont 0 dirigeant au registre ;
+  - Météore Holding, TSA et SNPE n'ont pas de site ;
+  - AREA : le rapport d'APRR ne nomme pas les administrateurs ;
+  - la Société internationale de la Moselle est une société de droit allemand ;
+  - Légifrance est protégé par Cloudflare.
+
 ## Hors périmètre (story = parsers seulement)
 
 - **Les 41 autres pages gouvernance :** elles n'apportent surtout que des indicateurs (`employee_director`, représentant de l'État) et un délai de mise à jour plus court que le registre. Ce sont des règles de vigilance, qui relèvent du socle.
@@ -44,4 +64,4 @@ La story donne 179 liens pour 48 entreprises. On ne fait pas un parser par entre
 ## Points ouverts
 
 - Redémarrer le back pour appliquer les changeSets 170 à 192.
-- Recharger les plugins `fr-pep-cdc`, `fr-pep-knds` et `fr-pep-state-enterprises`.
+- Recharger les plugins `fr-pep-cdc`, `fr-pep-knds` et `fr-pep-state-enterprises` (ce dernier contient aussi la liste `horsApe`).

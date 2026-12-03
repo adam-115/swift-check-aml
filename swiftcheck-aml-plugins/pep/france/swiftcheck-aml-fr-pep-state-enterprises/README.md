@@ -5,6 +5,7 @@
 Il produit les **dirigeants et administrateurs** (personnes physiques) des entreprises publiques de l'État :
 
 - les entreprises de la page **« Les entreprises de l'APE »** (Agence des participations de l'État) ;
+- trois **entreprises publiques absentes de la page de l'APE**, listées dans `horsApe` de `ape-entreprises.json` : ATMB (582056511), SFTRF (962504049) et la Société pour le logement intermédiaire (813986486). Elles ont été ajoutées par la Story 20 le 03/12/2026 ;
 - les **EPIC nationaux** (natures juridiques 4110 et 4120 : ONF, RATP, BRGM, La Monnaie de Paris…).
 
 Les dirigeants viennent de l'**API Recherche d'entreprises** : registre national des entreprises (RNE) et Sirene, Licence ouverte, gratuite et sans clé. Elle donne le nom, les prénoms, le mois de naissance et la qualité.

@@ -64,11 +64,13 @@ class FrPepStateEnterprisesParserTest {
         assertEquals(71, report.apeListed(), "sans les 13 entités à une seule action ; Pôle Caraïbes compté une fois");
         assertEquals(3, report.apeCompanies(), "Civipol, GPMM, Pôle Caraïbes");
         assertEquals(List.of(), report.apeUnknown());
-        assertEquals(11 + 57, report.apeWithoutSiren().size(), "11 sans SIREN français + 57 absents de l'extrait");
+        assertEquals(11 + 57 + 2, report.apeWithoutSiren().size(),
+                "11 sans SIREN français + 57 absents de l'extrait + ATMB et SLI hors page APE absents de l'extrait");
+        assertEquals(1, report.outsideApe(), "SFTRF, hors page APE");
         assertEquals(3, report.epics());
         assertEquals(List.of("Grand port maritime de Marseille", "CHARBONNAGES DE FRANCE"), report.withoutLeaders(),
                 "liquidateur écarté");
-        assertEquals(6 + 13 + 33 + 27, report.leaders(), "personnes physiques, sans commissaires aux comptes");
+        assertEquals(6 + 13 + 33 + 27 + 11, report.leaders(), "personnes physiques, sans commissaires aux comptes");
         assertEquals(0, dataset.qualityReport().getTotalRejected());
     }
 
@@ -96,6 +98,19 @@ class FrPepStateEnterprisesParserTest {
     }
 
     @Test
+    void companiesOutsideTheApePageAreKept(@TempDir Path rawDir) throws Exception {
+        copyFixture(rawDir);
+        FtmDatasetBuilder dataset = dataset();
+        new FrPepStateEnterprisesParser().convert(rawDir, Map.of(), dataset);
+
+        FtmEntity person = find(dataset, "Person", "name", "Alain Chabert");
+        assertEquals(Set.of("Directeur Général – Société française du tunnel routier du Fréjus (SFTRF)"),
+                person.getValues("position"));
+        assertEquals(Set.of("pep_class: E", "pep_level: 2"), person.getValues("notes"));
+        find(dataset, "Company", "registrationNumber", "962504049");
+    }
+
+    @Test
     void singleShareEntitiesOnlyOnRequest(@TempDir Path rawDir) throws Exception {
         copyFixture(rawDir);
 
@@ -119,7 +134,9 @@ class FrPepStateEnterprisesParserTest {
                 "natures", "4110"), rawDir);
 
         assertEquals("https://ape.test", calls.get(0));
-        assertEquals(60, calls.stream().filter(u -> u.contains("&q=")).count(), "un SIREN par entreprise rattachée");
+        assertEquals(60 + 3, calls.stream().filter(u -> u.contains("&q=")).count(),
+                "un SIREN par entreprise rattachée, plus ATMB, SFTRF et SLI hors page APE");
+        assertTrue(Files.exists(rawDir.resolve("companies-siren-962504049.json")), "SFTRF");
         assertEquals(List.of("https://api.test?nature_juridique=4110&etat_administratif=A&per_page=25&page=1",
                 "https://api.test?nature_juridique=4110&etat_administratif=A&per_page=25&page=2"),
                 calls.stream().filter(u -> u.contains("nature_juridique")).toList());
@@ -170,7 +187,7 @@ class FrPepStateEnterprisesParserTest {
     private static void copyFixture(Path rawDir) throws IOException {
         Files.writeString(rawDir.resolve(FrPepStateEnterprisesParser.APE_FILE), text("/raw/ape.html"));
         for (String file : List.of("siren-434914164.json", "siren-775558489.json", "siren-789918604.json",
-                "nature-4120-1.json")) {
+                "siren-962504049.json", "nature-4120-1.json")) {
             Files.writeString(rawDir.resolve(CompanyRegistry.PREFIX + file), text("/raw/companies/" + file));
         }
     }

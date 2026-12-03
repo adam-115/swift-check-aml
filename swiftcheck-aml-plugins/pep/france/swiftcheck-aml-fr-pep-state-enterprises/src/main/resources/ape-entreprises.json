@@ -95,5 +95,11 @@
     { "names": ["Société de financement local (SFIL)"], "sirens": ["428782585"], "singleShare": true },
     { "names": ["Société Le Nickel (SLN)"], "sirens": [], "reason": "immatriculée en Nouvelle-Calédonie, hors Sirene", "singleShare": true },
     { "names": ["Solinter holding"], "sirens": ["818580391"], "singleShare": true }
+  ],
+  "_commentHorsApe": "Entreprises publiques absentes de la page de l'APE, ajoutées au périmètre (Story 20, 03/12/2026). SIREN vérifiés avec l'API Recherche d'entreprises. Elles sont lues à chaque exécution, quelle que soit la page.",
+  "horsApe": [
+    { "names": ["Autoroutes et tunnel du Mont-Blanc (ATMB)"], "sirens": ["582056511"] },
+    { "names": ["Société française du tunnel routier du Fréjus (SFTRF)"], "sirens": ["962504049"] },
+    { "names": ["Société pour le logement intermédiaire (SLI)"], "sirens": ["813986486"] }
   ]
 }
