@@ -70,7 +70,7 @@ public class FrPepArmyParser implements Iparser {
     @Override
     public ParserResult parse(ParserContext ctx) throws Exception {
         Map<String, String> p = ctx.parameters() == null ? Map.of() : ctx.parameters();
-        download(httpFetcher(), p, ctx.rawDir());
+        download(httpFetcher(), com.swiftcheck.aml.sdk.StealthBrowserFetcher::fetchHtml, p, ctx.rawDir());
         FtmDatasetBuilder dataset = new FtmDatasetBuilder(ID_PREFIX, TOPIC);
         List<String> covered = convert(ctx.rawDir(), p, dataset);
         dataset.writeNdjsonFile(ctx.outputFile());
@@ -95,8 +95,19 @@ public class FrPepArmyParser implements Iparser {
         return records;
     }
 
-    /** Télécharge la page de chaque fonction configurée sous {@code <fonction>.html}. */
+    /** Télécharge la page de chaque fonction configurée sous {@code <fonction>.html}, sans repli. */
     static void download(Fetcher fetcher, Map<String, String> p, Path rawDir) throws IOException, InterruptedException {
+        download(fetcher, null, p, rawDir);
+    }
+
+    /**
+     * Télécharge la page de chaque fonction configurée sous {@code <fonction>.html}. Si la réponse directe est le
+     * défi anti-robot de defense.gouv.fr, la page est redemandée au navigateur ({@code stealth}, peut être
+     * {@code null}). Exception à la règle « pas de contournement », accordée par l'utilisateur le 04/12/2026 pour ce
+     * seul parser.
+     */
+    static void download(Fetcher fetcher, Fetcher stealth, Map<String, String> p, Path rawDir)
+            throws IOException, InterruptedException {
         Files.createDirectories(rawDir);
         if (FUNCTIONS.keySet().stream().allMatch(k -> url(p, k) == null)) {
             throw new IllegalStateException("Aucune adresse configurée : renseignez au moins un des paramètres "
@@ -105,9 +116,30 @@ public class FrPepArmyParser implements Iparser {
         for (String key : FUNCTIONS.keySet()) {
             String url = url(p, key);
             if (url != null) {
-                Files.writeString(rawDir.resolve(key + ".html"), fetcher.get(url));
+                String html = fetcher.get(url);
+                boolean viaBrowser = false;
+                if (isAntiBotChallenge(html) && stealth != null) {
+                    html = stealth.get(url);
+                    viaBrowser = true;
+                }
+                if (isAntiBotChallenge(html)) {
+                    throw new IllegalStateException(FUNCTIONS.get(key) + " (" + url + ") : defense.gouv.fr renvoie un défi "
+                            + "anti-robot (JavaScript et cookies exigés) au lieu de la page"
+                            + (viaBrowser ? ", même par le service navigateur" : "")
+                            + ". La publication précédente reste en ligne.");
+                }
+                Files.writeString(rawDir.resolve(key + ".html"), html);
             }
         }
+    }
+
+    /**
+     * Défi anti-robot de defense.gouv.fr (constaté le 04/12/2026) : une page de quelques centaines d'octets
+     * qui redirige en JavaScript vers {@code /redirect_…} et exige les cookies.
+     */
+    static boolean isAntiBotChallenge(String html) {
+        return html != null && html.length() < 2_000
+                && (html.contains("requires JS enabled and cookies") || html.contains("window.location.href='/redirect_"));
     }
 
     /** Écrit un chef par page déposée. @return les fonctions couvertes */

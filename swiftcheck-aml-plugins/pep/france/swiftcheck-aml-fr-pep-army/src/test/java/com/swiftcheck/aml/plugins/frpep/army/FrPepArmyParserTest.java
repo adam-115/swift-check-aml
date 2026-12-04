@@ -1,6 +1,7 @@
 package com.swiftcheck.aml.plugins.frpep.army;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -120,6 +121,53 @@ class FrPepArmyParserTest {
         IllegalStateException e = assertThrows(IllegalStateException.class,
                 () -> FrPepArmyParser.download(url -> "", Map.of("cemmUrl", ""), rawDir));
         assertTrue(e.getMessage().contains("cemaUrl"));
+    }
+
+    @Test
+    void antiBotChallengeIsReportedAsBlockedSource(@TempDir Path rawDir) {
+        // Réponse réelle de defense.gouv.fr le 04/12/2026
+        String challenge = "<html lang=\"en\"><head></head><body><script>window.location.href='/redirect_42JXZ42PD2HZQG5OUIFVGHMX4YBX636OYU6BOAQYFDEQJU7PGGYQ====/ema/chef-detat-major-armees';</script>"
+                + "<noscript>This website requires JS enabled and cookies</noscript></body></html>";
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> FrPepArmyParser.download(url -> challenge,
+                Map.of("cemaUrl", "https://www.defense.gouv.fr/ema/chef-detat-major-armees"), rawDir));
+        assertTrue(e.getMessage().contains("défi anti-robot"), e.getMessage());
+        assertTrue(e.getMessage().startsWith("Chef d'état-major des armées"), e.getMessage());
+        assertFalse(java.nio.file.Files.exists(rawDir.resolve("cema.html")), "le défi n'est pas enregistré comme page");
+    }
+
+    @Test
+    void challengeIsRetriedThroughTheBrowser(@TempDir Path rawDir) throws Exception {
+        java.util.List<String> viaBrowser = new java.util.ArrayList<>();
+        FrPepArmyParser.download(url -> CHALLENGE, url -> {
+            viaBrowser.add(url);
+            return resource("cema.html");
+        }, Map.of("cemaUrl", "https://www.defense.gouv.fr/ema/chef-detat-major-armees"), rawDir);
+        assertEquals(java.util.List.of("https://www.defense.gouv.fr/ema/chef-detat-major-armees"), viaBrowser);
+        assertEquals(resource("cema.html"), java.nio.file.Files.readString(rawDir.resolve("cema.html")));
+    }
+
+    @Test
+    void browserIsNotCalledWhenTheDirectPageIsReal(@TempDir Path rawDir) throws Exception {
+        FrPepArmyParser.download(url -> resource("cema.html"), url -> {
+            throw new AssertionError("navigateur appelé sans défi");
+        }, Map.of("cemaUrl", "https://www.defense.gouv.fr/ema/chef-detat-major-armees"), rawDir);
+        assertTrue(java.nio.file.Files.exists(rawDir.resolve("cema.html")));
+    }
+
+    @Test
+    void challengeThroughTheBrowserToo(@TempDir Path rawDir) {
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> FrPepArmyParser.download(
+                url -> CHALLENGE, url -> CHALLENGE,
+                Map.of("cemaUrl", "https://www.defense.gouv.fr/ema/chef-detat-major-armees"), rawDir));
+        assertTrue(e.getMessage().contains("même par le service navigateur"), e.getMessage());
+    }
+
+    private static final String CHALLENGE = "<html lang=\"en\"><head></head><body><script>window.location.href='/redirect_42JXZ42PD2HZQG5OUIFVGHMX4YBX636OYU6BOAQYFDEQJU7PGGYQ====/ema/chef-detat-major-armees';</script>"
+            + "<noscript>This website requires JS enabled and cookies</noscript></body></html>";
+
+    @Test
+    void realPagesAreNotTakenForAChallenge() throws IOException {
+        assertFalse(FrPepArmyParser.isAntiBotChallenge(resource("cema.html")));
     }
 
     private static FtmEntity entity(FtmDatasetBuilder dataset, String id) {

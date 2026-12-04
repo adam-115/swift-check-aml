@@ -51,6 +51,11 @@ En attendant, le CEMM est couvert par [`fr_pep_wikidata_positions`](../swiftchec
 
 - Page sans « général d'armée » ou « amiral » suivi d'un nom : l'exécution s'arrête et cite la fonction et l'adresse en cause.
 - Aucune adresse configurée : l'exécution s'arrête.
+- Défi anti-robot : depuis le 04/12/2026, les quatre pages de defense.gouv.fr renvoient une page de quelques centaines d'octets, qui redirige en JavaScript vers `/redirect_…` et exige les cookies.
+  - Dans ce cas, la page est redemandée au service navigateur (`StealthBrowserFetcher.fetchHtml`, conteneur `crawler-stealth`).
+  - C'est une **exception** à la règle « pas de contournement anti-robot », accordée par l'utilisateur le 04/12/2026 pour ce seul parser.
+  - Si le service renvoie encore le défi, l'exécution s'arrête avec un message explicite et la publication précédente reste en ligne.
+  - Test du 04/12/2026 par le service : les 4 pages sont lues (CEMA Fabien Mandon, CEMAT Jacques de Montgros, CEMM Nicolas Vaujour, CEMAAE Jérôme Bellanger).
 
 ## Tests
 
