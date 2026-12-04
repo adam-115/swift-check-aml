@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Story 17 : les changeSets 176 à 189 ont créé les 14 parsers de-pep-ob-<land> sans les lier à une fonction PEP.
+      L'écran Parsers déduit le pays d'un parser des fonctions qu'il couvre : sans lien, ces parsers n'apparaissaient
+      pas sous « Allemagne » (31 parsers affichés au lieu de 45). Ce changeSet les lie à la fonction DE-AMLR
+      « Maire ou premier magistrat d'une commune de 50 000 habitants ou plus (Oberbürgermeister) », en couverture
+      partielle : chaque parser ne lit que les pages officielles des villes de son Land.
+      Fonction et parsers visés par code de catégorie, libellé et dataset_name (jamais par id). Rejouable : un lien
+      déjà présent n'est pas recréé.
+    -->
+    <changeSet id="193-link-de-pep-ob-functions" author="swiftcheck" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM pep_function f JOIN pep_category c ON c.id = f.category_id
+                WHERE c.country_iso = 'DE' AND c.code = 'DE-AMLR' AND f.label LIKE '%(Oberbürgermeister)'
+            </sqlCheck>
+        </preConditions>
+        <sql><![CDATA[
+            INSERT INTO pep_function_parser (function_id, parser_id, completeness, includes_former, covered_scope, gaps)
+            SELECT f.id, p.id, 'PARTIAL', FALSE,
+                   CONCAT('Oberbürgermeister(innen) du Land ', l.land, ' : page officielle de chacune des ', l.villes,
+                          ' villes configurées (Classe B ; Level 2 pour une ville-arrondissement, 3 sinon).'),
+                   CONCAT('Seul le Land ', l.land, ' est couvert par ce parser (les autres Länder ont leur propre parser '
+                          'de-pep-ob-*). Une page illisible ou qui refuse l''accès est notée SOURCE_BROKEN, sans contournement.')
+            FROM (
+                SELECT 'de_pep_ob_bb' AS dataset, 'Brandenburg' AS land, 4 AS villes
+                UNION ALL SELECT 'de_pep_ob_bw', 'Baden-Württemberg', 103
+                UNION ALL SELECT 'de_pep_ob_by', 'Bayern', 54
+                UNION ALL SELECT 'de_pep_ob_hb', 'Bremen', 1
+                UNION ALL SELECT 'de_pep_ob_he', 'Hessen', 12
+                UNION ALL SELECT 'de_pep_ob_mv', 'Mecklenburg-Vorpommern', 4
+                UNION ALL SELECT 'de_pep_ob_ni', 'Niedersachsen', 17
+                UNION ALL SELECT 'de_pep_ob_nw', 'Nordrhein-Westfalen', 23
+                UNION ALL SELECT 'de_pep_ob_rp', 'Rheinland-Pfalz', 20
+                UNION ALL SELECT 'de_pep_ob_sh', 'Schleswig-Holstein', 5
+                UNION ALL SELECT 'de_pep_ob_sl', 'Saarland', 6
+                UNION ALL SELECT 'de_pep_ob_sn', 'Sachsen', 53
+                UNION ALL SELECT 'de_pep_ob_st', 'Sachsen-Anhalt', 17
+                UNION ALL SELECT 'de_pep_ob_th', 'Thüringen', 11
+            ) l
+            JOIN parser p ON p.dataset_name = l.dataset
+            JOIN pep_function f
+            JOIN pep_category c ON c.id = f.category_id
+            WHERE c.country_iso = 'DE' AND c.code = 'DE-AMLR' AND f.label LIKE '%(Oberbürgermeister)'
+              AND NOT EXISTS (SELECT 1 FROM pep_function_parser x WHERE x.function_id = f.id AND x.parser_id = p.id);
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

@@ -59,5 +59,6 @@
     <include file="db/changelog/changes/190-fr-pep-local-executives-nuance.xml"/>
     <include file="db/changelog/changes/191-register-fr-pep-cdc.xml"/>
     <include file="db/changelog/changes/192-register-fr-pep-knds.xml"/>
+    <include file="db/changelog/changes/193-link-de-pep-ob-functions.xml"/>
 
 </databaseChangeLog>
